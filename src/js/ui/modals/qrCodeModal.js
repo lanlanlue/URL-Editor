@@ -11,21 +11,35 @@ let currentTitle = '';
 let currentLogo = null;
 let copyStatusTimer = null;
 
-function fallbackCopyText(value) {
+function fallbackCopyText(value, containerEl = null) {
   if (
     typeof document === 'undefined' ||
     typeof document.execCommand !== 'function'
-  )
+  ) {
     return false;
+  }
+  const mountTarget =
+    containerEl || document.querySelector('dialog[open]') || document.body;
+  if (!mountTarget) return false;
+
   const textarea = document.createElement('textarea');
   textarea.value = value;
   textarea.setAttribute('readonly', '');
   textarea.style.position = 'fixed';
+  textarea.style.top = '0';
+  textarea.style.left = '0';
   textarea.style.opacity = '0';
-  document.body.appendChild(textarea);
-  textarea.select();
+  mountTarget.appendChild(textarea);
+
   let ok = false;
   try {
+    if (typeof textarea.focus === 'function') {
+      textarea.focus({ preventScroll: true });
+    }
+    textarea.select();
+    if (typeof textarea.setSelectionRange === 'function') {
+      textarea.setSelectionRange(0, value.length);
+    }
     ok = document.execCommand('copy');
   } catch {
     ok = false;
@@ -35,15 +49,53 @@ function fallbackCopyText(value) {
   return ok;
 }
 
-function copyText(value) {
+function copyText(value, containerEl = null) {
   if (!value) return Promise.resolve(false);
   if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-    return navigator.clipboard
-      .writeText(value)
-      .then(() => true)
-      .catch(() => fallbackCopyText(value));
+    let settled = false;
+    const timeoutPromise = new Promise((resolve) => {
+      setTimeout(() => {
+        if (!settled) resolve('__timeout__');
+      }, 500);
+    });
+    return Promise.race([
+      navigator.clipboard
+        .writeText(value)
+        .then(() => {
+          settled = true;
+          return true;
+        })
+        .catch(() => {
+          settled = true;
+          return false;
+        }),
+      timeoutPromise,
+    ]).then((res) => {
+      if (res === true) return true;
+      return fallbackCopyText(value, containerEl);
+    });
   }
-  return Promise.resolve(fallbackCopyText(value));
+  return Promise.resolve(fallbackCopyText(value, containerEl));
+}
+
+function selectCodeText(element) {
+  if (
+    !element ||
+    typeof window === 'undefined' ||
+    typeof window.getSelection !== 'function' ||
+    typeof document.createRange !== 'function'
+  ) {
+    return;
+  }
+  try {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+  } catch {
+    // Ignore selection errors in restricted environments.
+  }
 }
 
 function updateQrMetrics(url) {
@@ -144,28 +196,44 @@ export function initQrCodeModal() {
     copyBtn.addEventListener('click', () => {
       if (!currentUrl) return;
       const statusEl = document.getElementById('qrcode-copy-status');
-      copyText(currentUrl).then((ok) => {
+      const codeEl = document.getElementById('qrcode-text-code');
+      copyText(currentUrl, dialog).then((ok) => {
+        clearTimeout(copyStatusTimer);
         if (ok) {
           copyBtn.textContent = i18next.t('urlList.card.copied');
+          copyBtn.classList.add('is-copied');
           if (statusEl) {
             statusEl.textContent = i18next.t('qrcode.copySuccess');
-            statusEl.classList.remove('is-error');
+            statusEl.classList.remove('hidden', 'is-error');
           }
           showToast(i18next.t('qrcode.copySuccess'), {
             type: 'success',
             duration: 2500,
           });
-          clearTimeout(copyStatusTimer);
           copyStatusTimer = setTimeout(() => {
             copyBtn.textContent = i18next.t('qrcode.copyBtn');
-            if (statusEl) statusEl.textContent = '';
-          }, 1500);
+            copyBtn.classList.remove('is-copied');
+            if (statusEl) {
+              statusEl.textContent = '';
+              statusEl.classList.add('hidden');
+            }
+          }, 2000);
         } else {
+          selectCodeText(codeEl);
+          copyBtn.textContent = i18next.t('qrcode.copyFailedShort');
+          copyBtn.classList.remove('is-copied');
           if (statusEl) {
             statusEl.textContent = i18next.t('qrcode.copyFailed');
+            statusEl.classList.remove('hidden');
             statusEl.classList.add('is-error');
           }
-          showToast(i18next.t('qrcode.copyFailed'), { type: 'error' });
+          showToast(i18next.t('qrcode.copyFailed'), {
+            type: 'warning',
+            duration: 3000,
+          });
+          copyStatusTimer = setTimeout(() => {
+            copyBtn.textContent = i18next.t('qrcode.copyBtn');
+          }, 2000);
         }
       });
     });
@@ -260,8 +328,12 @@ export function openQrCodeModal(url, title = '') {
   if (copyStatusEl) {
     copyStatusEl.textContent = '';
     copyStatusEl.classList.remove('is-error');
+    copyStatusEl.classList.add('hidden');
   }
-  if (copyBtn) copyBtn.textContent = i18next.t('qrcode.copyBtn');
+  if (copyBtn) {
+    copyBtn.textContent = i18next.t('qrcode.copyBtn');
+    copyBtn.classList.remove('is-copied');
+  }
   updateQrMetrics(url);
 
   const logoInput = document.getElementById('qrcode-logo-file');

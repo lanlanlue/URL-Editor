@@ -5,6 +5,10 @@
  */
 (function preInit() {
   const root = document.documentElement;
+  root.classList.add('is-state-loading');
+  setTimeout(() => {
+    root.classList.remove('is-state-loading');
+  }, 1500);
 
   if (
     window.location.protocol.startsWith('chrome-extension:') ||

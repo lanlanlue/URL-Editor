@@ -22,6 +22,27 @@ const DEFAULT_PRESETS = [
 const DEFAULT_PRESET_BY_ID = new Map(
   DEFAULT_PRESETS.map((preset) => [preset.id, preset])
 );
+const DEFAULT_PRESET_I18N_KEYS = new Map([
+  ['default-qa', 'presets.defaults.qa'],
+  ['default-debug', 'presets.defaults.debug'],
+  ['default-auth', 'presets.defaults.auth'],
+]);
+
+/**
+ * Returns the localized display name for unmodified built-in presets,
+ * or the user-customized name otherwise.
+ * @param {{ id?: string, name?: string }} preset
+ * @returns {string}
+ */
+export function getPresetDisplayName(preset) {
+  if (!preset || typeof preset !== 'object') return '';
+  const defaultPreset = DEFAULT_PRESET_BY_ID.get(preset.id);
+  const i18nKey = DEFAULT_PRESET_I18N_KEYS.get(preset.id);
+  if (defaultPreset && i18nKey && preset.name === defaultPreset.name) {
+    return i18next.t(i18nKey, { defaultValue: preset.name });
+  }
+  return preset.name || '';
+}
 
 function clonePreset(preset) {
   return { ...preset, params: preset.params.map((pair) => [...pair]) };
@@ -61,6 +82,7 @@ let presetApplyCallback = null;
 let presetsChangeCallback = null;
 let editingPresetId = null;
 let presetStorage = null;
+let activePresetLanguageHandler = null;
 
 export function configurePresetStorage(storage = null) {
   presetStorage = storage;
@@ -75,12 +97,12 @@ export function getSavedPresets() {
   const raw = localStorage.getItem(PRESETS_STORAGE_KEY);
   if (!raw) {
     localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify(DEFAULT_PRESETS));
-    return DEFAULT_PRESETS;
+    return DEFAULT_PRESETS.map(clonePreset);
   }
   try {
     return JSON.parse(raw);
   } catch (e) {
-    return DEFAULT_PRESETS;
+    return DEFAULT_PRESETS.map(clonePreset);
   }
 }
 
@@ -182,6 +204,18 @@ export function initPresetModal() {
       renderPresetsList();
     });
   }
+
+  if (typeof i18next.on === 'function') {
+    if (activePresetLanguageHandler && typeof i18next.off === 'function') {
+      i18next.off('languageChanged', activePresetLanguageHandler);
+    }
+    activePresetLanguageHandler = () => {
+      if (dialog.open || dialog.hasAttribute('open')) {
+        renderPresetsList();
+      }
+    };
+    i18next.on('languageChanged', activePresetLanguageHandler);
+  }
 }
 
 function renderPresetsList() {
@@ -205,7 +239,8 @@ function renderPresetsList() {
       const nameInput = document.createElement('input');
       nameInput.type = 'text';
       nameInput.className = 'preset-edit-input-name';
-      nameInput.value = preset.name;
+      const displayedName = getPresetDisplayName(preset);
+      nameInput.value = displayedName;
       nameInput.placeholder = i18next.t('presets.namePlaceholder');
 
       const paramsInput = document.createElement('input');
@@ -241,9 +276,17 @@ function renderPresetsList() {
           return;
         }
 
+        const defaultPreset = DEFAULT_PRESET_BY_ID.get(preset.id);
+        const persistedName =
+          defaultPreset &&
+          preset.name === defaultPreset.name &&
+          newName === displayedName
+            ? defaultPreset.name
+            : newName;
+
         const updatedPresets = getSavedPresets().map((p) => {
           if (p.id === preset.id) {
-            return { ...p, name: newName, params: newParamsList };
+            return { ...p, name: persistedName, params: newParamsList };
           }
           return p;
         });
@@ -273,7 +316,7 @@ function renderPresetsList() {
       info.className = 'preset-item-info';
 
       const title = document.createElement('strong');
-      title.textContent = preset.name;
+      title.textContent = getPresetDisplayName(preset);
 
       const code = document.createElement('code');
       code.className = 'preset-item-code';

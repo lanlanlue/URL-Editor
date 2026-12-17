@@ -40,6 +40,7 @@ describe('ui/modals/qrCodeModal', () => {
     clearAllToasts();
     document.body.innerHTML = '';
     delete navigator.clipboard;
+    delete document.execCommand;
   });
 
   test('keeps modal title as qrcode.title and displays card title in subtitle', () => {
@@ -92,5 +93,60 @@ describe('ui/modals/qrCodeModal', () => {
     const metricsEl = document.getElementById('qrcode-metrics');
     expect(metricsEl.classList.contains('qrcode-metrics--danger')).toBe(true);
     expect(metricsEl.textContent).toContain('qrcode.capacityExceededWarn');
+  });
+
+  test('mounts fallback textarea inside open dialog when Clipboard API fails', async () => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: jest.fn().mockRejectedValue(new Error('NotAllowedError')),
+      },
+    });
+
+    const dialog = document.getElementById('qrcode-modal');
+    let parentDuringCopy = null;
+    document.execCommand = jest.fn(() => {
+      const textarea = dialog.querySelector('textarea');
+      parentDuringCopy = textarea ? textarea.parentNode : null;
+      return true;
+    });
+
+    openQrCodeModal('https://example.com/fallback', 'Fallback');
+    fireEvent.click(document.getElementById('qrcode-copy-btn'));
+
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(document.execCommand).toHaveBeenCalledWith('copy');
+    expect(parentDuringCopy).toBe(dialog);
+    const copyBtn = document.getElementById('qrcode-copy-btn');
+    expect(copyBtn.classList.contains('is-copied')).toBe(true);
+    expect(copyBtn.textContent).toBe('urlList.card.copied');
+    expect(document.getElementById('qrcode-copy-status').textContent).toBe(
+      'qrcode.copySuccess'
+    );
+    expect(document.querySelector('.toast-item--success')).not.toBeNull();
+  });
+
+  test('shows manual-copy error feedback when both clipboard API and execCommand fail', async () => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: jest.fn().mockRejectedValue(new Error('Denied')),
+      },
+    });
+    document.execCommand = jest.fn(() => false);
+
+    openQrCodeModal('https://example.com/manual', 'Manual');
+    fireEvent.click(document.getElementById('qrcode-copy-btn'));
+
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const copyBtn = document.getElementById('qrcode-copy-btn');
+    const statusEl = document.getElementById('qrcode-copy-status');
+    expect(copyBtn.textContent).toBe('qrcode.copyFailedShort');
+    expect(statusEl.classList.contains('is-error')).toBe(true);
+    expect(statusEl.classList.contains('hidden')).toBe(false);
+    expect(statusEl.textContent).toBe('qrcode.copyFailed');
+    expect(document.querySelector('.toast-item--warning')).not.toBeNull();
   });
 });

@@ -193,9 +193,16 @@ export function getToastContainer() {
     container.setAttribute('aria-atomic', 'true');
     if (typeof container.showPopover === 'function') {
       container.setAttribute('popover', 'manual');
+      container.style.margin = '0';
+      container.style.border = '0';
+      container.style.padding = '0';
+      container.style.background = 'transparent';
+      container.style.overflow = 'visible';
     }
     // Inline fallback styles in case CSS isn't applied yet
     container.style.position = 'fixed';
+    container.style.top = 'auto';
+    container.style.left = 'auto';
     container.style.bottom = '1.5rem';
     container.style.right = '1.5rem';
     container.style.zIndex = '10000';
@@ -225,27 +232,40 @@ export function dismissToast(toastElement, immediate = false) {
     toastElement._cleanupTimer();
   }
 
+  const removeToastEl = () => {
+    const container = toastElement.parentNode;
+    if (!container) return;
+    container.removeChild(toastElement);
+    if (
+      container.id === CONTAINER_ID &&
+      container.children.length === 0 &&
+      typeof container.hidePopover === 'function'
+    ) {
+      try {
+        if (container.matches(':popover-open')) {
+          container.hidePopover();
+        }
+      } catch {
+        // Ignore environments without full Popover support.
+      }
+    }
+  };
+
   if (immediate) {
-    toastElement.parentNode.removeChild(toastElement);
+    removeToastEl();
     return;
   }
 
   toastElement.classList.add('toast-exit');
 
   // Fallback timer to guarantee DOM cleanup
-  const cleanupTimeout = setTimeout(() => {
-    if (toastElement.parentNode) {
-      toastElement.parentNode.removeChild(toastElement);
-    }
-  }, EXIT_ANIMATION_MS + 50);
+  const cleanupTimeout = setTimeout(removeToastEl, EXIT_ANIMATION_MS + 50);
 
   const onTransitionEnd = (e) => {
     if (e.target !== toastElement) return;
     clearTimeout(cleanupTimeout);
     toastElement.removeEventListener('transitionend', onTransitionEnd);
-    if (toastElement.parentNode) {
-      toastElement.parentNode.removeChild(toastElement);
-    }
+    removeToastEl();
   };
 
   toastElement.addEventListener('transitionend', onTransitionEnd);

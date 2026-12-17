@@ -1,4 +1,9 @@
-import { getSavedPresets, savePresets } from './presetModal';
+import i18next, { i18nReady } from '../../core/i18n';
+import {
+  getPresetDisplayName,
+  getSavedPresets,
+  savePresets,
+} from './presetModal';
 
 describe('presetModal', () => {
   beforeEach(() => {
@@ -46,5 +51,35 @@ describe('presetModal', () => {
     const updated = getSavedPresets();
     expect(updated.length).toBe(initialCount - 1);
     expect(updated.find((p) => p.id === 'default-qa')).toBeUndefined();
+  });
+
+  test('localizes unmodified default preset names in EN while preserving custom names', async () => {
+    await i18nReady;
+    await i18next.changeLanguage('en');
+
+    expect(
+      getPresetDisplayName({ id: 'default-qa', name: 'QA 環境', params: [] })
+    ).toBe('QA Env');
+    expect(
+      getPresetDisplayName({
+        id: 'default-debug',
+        name: 'Debug & Mock 模式',
+        params: [],
+      })
+    ).toBe('Debug & Mock');
+    expect(
+      getPresetDisplayName({
+        id: 'default-auth',
+        name: '測試 Token',
+        params: [],
+      })
+    ).toBe('Test Token');
+    expect(
+      getPresetDisplayName({
+        id: 'default-qa',
+        name: 'My Custom QA',
+        params: [],
+      })
+    ).toBe('My Custom QA');
   });
 });

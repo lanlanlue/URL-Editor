@@ -62,7 +62,7 @@
           type="search"
           id="search-url"
           data-i18n="[placeholder]urlList.searchPlaceholder"
-          placeholder="搜尋 URL、名稱或標籤…"
+          placeholder="輸入關鍵字..."
           autocomplete="off"
         />
         <kbd class="topnav-kbd">⌘K</kbd>
@@ -90,8 +90,8 @@
         <button
           id="toggle-dark"
           data-i18n="[title]header.toggleTheme"
-          title="切換明暗主題"
-          aria-label="切換明暗主題"
+          title="切換主題"
+          aria-label="切換主題"
         >
           🌙
         </button>
@@ -126,13 +126,13 @@
             <!-- URL 主輸入框 -->
             <div class="url-input">
               <label for="url-main-input" data-i18n="editor.label"
-                >請輸入網址</label
+                >請輸入網址：</label
               >
               <input
                 type="text"
                 id="url-main-input"
                 data-i18n="[placeholder]editor.placeholder"
-                placeholder="https://api.example.com/v2/users?env=prod"
+                placeholder="https://example.com/path?foo=bar"
                 autocomplete="off"
                 spellcheck="false"
               />
@@ -154,7 +154,7 @@
               <div class="editor-domain-path-grid">
                 <div class="form-group">
                   <label for="domain" data-i18n="editor.domainLabel"
-                    >Domain</label
+                    >Domain:</label
                   >
                   <input
                     type="text"
@@ -164,7 +164,7 @@
                   />
                 </div>
                 <div class="form-group">
-                  <label for="path" data-i18n="editor.pathLabel">Path</label>
+                  <label for="path" data-i18n="editor.pathLabel">Path:</label>
                   <input
                     type="text"
                     id="path"
@@ -176,12 +176,12 @@
 
               <!-- 快捷切換晶片區 -->
               <div class="chips-container">
-                <span class="chips-label" data-i18n="chips.protocol">協定</span>
+                <span class="chips-label" data-i18n="chips.protocol">協定：</span>
                 <button type="button" class="chip-btn" id="chip-protocol">
                   http ↔ https
                 </button>
                 <span class="chips-label ml-0-5" data-i18n="chips.ports"
-                  >Port</span
+                  >Port 快捷：</span
                 >
                 <button type="button" class="chip-btn" data-port="3000">
                   :3000
@@ -193,7 +193,7 @@
                   :5000
                 </button>
                 <span class="chips-label ml-0-5" data-i18n="chips.env"
-                  >環境</span
+                  >環境切換：</span
                 >
                 <button type="button" class="chip-btn" data-env="dev" aria-pressed="false">
                   dev
@@ -214,10 +214,10 @@
 
               <!-- 參數 Header Row -->
               <div class="params-header-row">
-                <strong data-i18n="editor.paramsLabel">Query 參數</strong>
+                <strong data-i18n="editor.paramsLabel">參數：</strong>
                 <div class="presets-chip-bar">
                   <span class="presets-title" data-i18n="presets.label"
-                    >預設包</span
+                    >常用參數預設包：</span
                   >
                   <div id="editor-preset-chips" class="preset-chips-list"></div>
                   <button
@@ -226,7 +226,7 @@
                     class="chip-btn chip-btn--accent"
                     data-i18n="presets.manageBtn"
                   >
-                    管理
+                    ⚙️ 管理參數包
                   </button>
                 </div>
               </div>
@@ -248,24 +248,24 @@
                   class="btn-ghost"
                   data-i18n="editor.addParamBtn"
                 >
-                  ＋ 新增參數
+                  ➕ 新增參數
                 </button>
                 <button id="rebuild-url-btn" data-i18n="editor.rebuildBtn">
-                  重新組合
+                  重新組合 URL
                 </button>
                 <button
                   id="save-url-btn"
                   class="btn-primary"
                   data-i18n="editor.saveBtn"
                 >
-                  儲存
+                  💾 儲存到清單
                 </button>
                 <button
                   id="editor-qrcode-btn"
                   class="btn-ghost"
                   data-i18n="qrcode.btn"
                 >
-                  QR Code
+                  📱 QR Code
                 </button>
               </div>
 
@@ -275,7 +275,7 @@
               <div class="rebuilt-url-row">
                 <div class="rebuilt-url-header">
                   <p class="rebuilt-url-label" data-i18n="editor.rebuiltUrlLabel">
-                    組合結果
+                    新網址：
                   </p>
                   <div
                     id="url-metrics-bar"
@@ -288,7 +288,7 @@
                   role="button"
                   tabindex="0"
                   data-i18n="[title]urlList.card.copyTooltip"
-                  title="點擊複製"
+                  title="點擊複製 URL"
                 ></code>
                 <p
                   id="url-length-warning"
@@ -301,11 +301,11 @@
               <!-- 重組歷史 -->
               <div class="rebuild-history-bar mt-0-5">
                 <label for="rebuild-history-select" data-i18n="history.label"
-                  >重組歷史</label
+                  >🕒 最近重組歷史：</label
                 >
                 <select id="rebuild-history-select" class="history-select">
                   <option value="" data-i18n="history.selectPlaceholder">
-                    -- 選擇歷史快速載入 --
+                    -- 選擇歷史 URL 快速載入 --
                   </option>
                 </select>
               </div>
@@ -336,56 +336,56 @@
                 class="sidebar-tool-btn"
                 data-i18n="batchImport.btn"
               >
-                <span>📥</span> 批次匯入
+                📥 批次貼上匯入
               </button>
               <button
                 id="open-ai-assistant-btn"
                 class="sidebar-tool-btn"
                 data-i18n="aiAssistant.btn"
               >
-                <span>✨</span> AI 整理小幫手
+                ✨ AI 整理小幫手
               </button>
               <button
                 id="open-maintenance-btn"
                 class="sidebar-tool-btn"
                 data-i18n="urlList.maintenanceBtn"
               >
-                <span>🛠️</span> 維護工具
+                🛠️ 批次維護工具
               </button>
               <button
                 id="open-tag-manager-btn"
                 class="sidebar-tool-btn"
                 data-i18n="tagManager.manageBtn"
               >
-                <span>🏷️</span> 管理標籤
+                🏷️ 管理標籤
               </button>
               <button
                 id="open-settings-btn"
                 class="sidebar-tool-btn"
                 data-i18n="settings.btn"
               >
-                <span>⚙️</span> 設定
+                ⚙️ 設定
               </button>
               <button
                 id="open-url-diff-btn"
                 class="sidebar-tool-btn"
                 data-i18n="urlDiff.btn"
               >
-                <span>⇄</span> URL 比對
+                ⇄ URL 比對
               </button>
               <button
                 id="open-dual-editor-btn"
                 class="sidebar-tool-btn"
                 data-i18n="dualEditor.btn"
               >
-                <span>⫽</span> 雙網址對照編輯
+                ⫽ 雙網址對照編輯
               </button>
               <button
                 id="open-redirect-btn"
                 class="sidebar-tool-btn"
                 data-i18n="redirect.btn"
               >
-                <span>↪</span> 重新導向規則
+                ↪ 重新導向規則
               </button>
               <div
                 id="marketing-toolkit-tools"
@@ -404,7 +404,7 @@
                   data-marketing-toolkit
                   data-i18n="marketing.stripperBtn"
                 >
-                  <span>🧹</span> 清理追蹤參數
+                  🧹 清理追蹤參數
                 </button>
                 <button
                   id="open-utm-btn"
@@ -412,7 +412,7 @@
                   data-marketing-toolkit
                   data-i18n="marketing.utmBtn"
                 >
-                  <span>🎯</span> UTM 產生器
+                  🎯 UTM 產生器
                 </button>
               </div>
             </div>
@@ -474,7 +474,7 @@
                 title="表格檢視"
                 data-i18n="viewMode.table"
               >
-                ≡ 表格
+                ≡ 表格檢視
               </button>
               <button
                 id="view-mode-cards-btn"
@@ -482,7 +482,7 @@
                 title="卡片檢視"
                 data-i18n="viewMode.cards"
               >
-                ⊞ 卡片
+                📋 卡片清單
               </button>
               <button
                 id="view-mode-grouped-btn"
@@ -490,7 +490,7 @@
                 title="Domain 分組"
                 data-i18n="viewMode.grouped"
               >
-                ⊟ 分組
+                📁 Domain 分組
               </button>
             </div>
 
@@ -501,30 +501,30 @@
                 class="chip-btn"
                 data-i18n="viewMode.expandAll"
               >
-                全展開
+                📂 全部展開
               </button>
               <button
                 id="accordion-collapse-all"
                 class="chip-btn"
                 data-i18n="viewMode.collapseAll"
               >
-                全收合
+                📁 全部收合
               </button>
             </div>
 
             <!-- 排序 -->
-            <select id="sort-select" class="sort-select" data-i18n="[title]urlList.sort.label" title="排序方式">
+            <select id="sort-select" class="sort-select" data-i18n="[title]urlList.sort.label" title="排序方式：">
               <option value="created" data-i18n="urlList.sort.created">
-                建立時間
+                🆕 建立時間（新→舊）
               </option>
               <option value="frequency" data-i18n="urlList.sort.frequency">
-                使用頻率
+                🔥 使用頻率（高→低）
               </option>
               <option value="recent" data-i18n="urlList.sort.recent">
-                最近使用
+                🕒 最近使用
               </option>
               <option value="alpha" data-i18n="urlList.sort.alpha">
-                名稱 A–Z
+                🔤 名稱 A-Z
               </option>
             </select>
           </div>
@@ -589,7 +589,7 @@
               class="batch-btn"
               data-i18n="urlList.batch.checkHealth"
             >
-              📡 連線檢查
+              📡 檢查連線狀態
             </button>
             <button
               id="batch-replace-domain-btn"
@@ -603,21 +603,21 @@
               class="batch-btn"
               data-i18n="urlList.batch.addTag"
             >
-              ＋ 新增標籤
+              ➕ 新增標籤
             </button>
             <button
               id="batch-export-btn"
               class="batch-btn"
               data-i18n="urlList.batch.exportSelected"
             >
-              ↑ 匯出所選
+              💾 匯出所選
             </button>
             <button
               id="batch-delete-btn"
               class="batch-btn batch-btn--delete"
               data-i18n="urlList.batch.deleteSelected"
             >
-              刪除所選
+              🗑️ 刪除所選
             </button>
           </div>
         </div>
@@ -633,7 +633,7 @@
             class="hidden"
             data-i18n="urlList.emptyMessage"
           >
-            這裡沒有符合條件的 URL。
+            目前沒有儲存的 URL。
           </p>
         </div>
       </main>
@@ -985,7 +985,7 @@
          ================================================ -->
     <dialog id="qrcode-modal" class="maintenance-modal qrcode-modal">
       <div class="modal-header">
-        <h3 id="qrcode-title" data-i18n="qrcode.title">行動裝置掃描 QR Code</h3>
+        <h3 id="qrcode-title" data-i18n="qrcode.title">📱 行動裝置掃描測試 QR Code</h3>
         <button id="qrcode-close-btn" class="modal-close-btn" aria-label="關閉">
           ✕
         </button>
@@ -999,7 +999,7 @@
         <code id="qrcode-text-code" class="qrcode-url-code"></code>
         <p
           id="qrcode-copy-status"
-          class="tool-status qrcode-copy-status"
+          class="tool-status qrcode-copy-status hidden"
           role="status"
           aria-live="polite"
         ></p>
@@ -1032,7 +1032,7 @@
           class="btn-primary"
           data-i18n="qrcode.copyBtn"
         >
-          複製 URL
+          📋 複製 URL
         </button>
         <button
           id="qrcode-download-btn"

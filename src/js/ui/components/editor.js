@@ -1,6 +1,10 @@
 import i18next from '../../core/i18n';
 import { analyzeUrlMetrics, validateUrl, parseUrl } from '../../core/urlParser';
-import { getSavedPresets, openPresetModal } from '../modals/presetModal';
+import {
+  getPresetDisplayName,
+  getSavedPresets,
+  openPresetModal,
+} from '../modals/presetModal';
 import { showToast } from './toast';
 
 let urlInputElement;
@@ -51,17 +55,28 @@ function fallbackCopyText(value) {
   if (
     typeof document === 'undefined' ||
     typeof document.execCommand !== 'function'
-  )
+  ) {
     return false;
+  }
+  const mountTarget = document.querySelector('dialog[open]') || document.body;
+  if (!mountTarget) return false;
   const textarea = document.createElement('textarea');
   textarea.value = value;
   textarea.setAttribute('readonly', '');
   textarea.style.position = 'fixed';
+  textarea.style.top = '0';
+  textarea.style.left = '0';
   textarea.style.opacity = '0';
-  document.body.appendChild(textarea);
-  textarea.select();
+  mountTarget.appendChild(textarea);
   let ok = false;
   try {
+    if (typeof textarea.focus === 'function') {
+      textarea.focus({ preventScroll: true });
+    }
+    textarea.select();
+    if (typeof textarea.setSelectionRange === 'function') {
+      textarea.setSelectionRange(0, value.length);
+    }
     ok = document.execCommand('copy');
   } catch {
     ok = false;
@@ -74,10 +89,28 @@ function fallbackCopyText(value) {
 function copyText(value) {
   if (!value) return Promise.resolve(false);
   if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-    return navigator.clipboard
-      .writeText(value)
-      .then(() => true)
-      .catch(() => fallbackCopyText(value));
+    let settled = false;
+    const timeoutPromise = new Promise((resolve) => {
+      setTimeout(() => {
+        if (!settled) resolve('__timeout__');
+      }, 500);
+    });
+    return Promise.race([
+      navigator.clipboard
+        .writeText(value)
+        .then(() => {
+          settled = true;
+          return true;
+        })
+        .catch(() => {
+          settled = true;
+          return false;
+        }),
+      timeoutPromise,
+    ]).then((res) => {
+      if (res === true) return true;
+      return fallbackCopyText(value);
+    });
   }
   return Promise.resolve(fallbackCopyText(value));
 }
@@ -387,7 +420,7 @@ export function initUrlEditor(callbacks = {}) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'chip-btn';
-      btn.textContent = `➕ ${preset.name}`;
+      btn.textContent = `➕ ${getPresetDisplayName(preset)}`;
       btn.addEventListener('click', () => {
         applyParamsToEditor(preset.params);
       });
@@ -479,6 +512,9 @@ export function initUrlEditor(callbacks = {}) {
           applyParamsToEditor(params);
           renderEditorPresetChips();
         },
+        onPresetsChanged: () => {
+          renderEditorPresetChips();
+        },
       });
     });
   }
@@ -498,6 +534,7 @@ export function initUrlEditor(callbacks = {}) {
     }
     activeLanguageChangeHandler = () => {
       updateHistoryDropdown();
+      renderEditorPresetChips();
       renderUrlMetrics(lastBuiltUrl, lastParamCount, lastRawLength);
     };
     i18next.on('languageChanged', activeLanguageChangeHandler);
