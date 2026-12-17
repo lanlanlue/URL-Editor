@@ -17,6 +17,7 @@ export function createUrlCard(entry, callbacks, isSelected = false) {
     usageCount = 0,
     isPinned = false,
     healthStatus = null,
+    healthInfo = null,
   } = entry;
 
   const card = document.createElement('div');
@@ -52,6 +53,7 @@ export function createUrlCard(entry, callbacks, isSelected = false) {
 
   // Label input
   const labelInput = document.createElement('input');
+  labelInput.type = 'text';
   labelInput.placeholder = i18next.t('urlList.card.namePlaceholder');
   labelInput.value = label;
   labelInput.className = 'url-card__label';
@@ -62,7 +64,7 @@ export function createUrlCard(entry, callbacks, isSelected = false) {
   // Health badge
   const healthBadge = document.createElement('span');
   healthBadge.className = 'url-card__health-badge';
-  _applyHealthBadge(healthBadge, healthStatus);
+  _applyHealthBadge(healthBadge, healthStatus, healthInfo);
 
   // Usage badge
   const usageBadge = document.createElement('span');
@@ -198,6 +200,7 @@ export function createUrlRow(entry, callbacks, isSelected = false) {
     usageCount = 0,
     isPinned = false,
     healthStatus = null,
+    healthInfo = null,
   } = entry;
 
   const tr = document.createElement('tr');
@@ -304,7 +307,7 @@ export function createUrlRow(entry, callbacks, isSelected = false) {
   // ── Col 7: Health ────────────────────────────────────────
   const tdHealth = document.createElement('td');
   tdHealth.className = 'url-table__col-health';
-  const healthEl = _buildHealthEl(healthStatus);
+  const healthEl = _buildHealthEl(healthStatus, healthInfo);
   tdHealth.appendChild(healthEl);
 
   // ── Col 8: Usage ─────────────────────────────────────────
@@ -410,22 +413,35 @@ function _makeRowBtn(icon, className, title, handler) {
   return btn;
 }
 
-function _applyHealthBadge(el, healthStatus) {
+function _applyHealthBadge(el, healthStatus, healthInfo = null) {
   if (healthStatus === 'checking') {
     el.className = 'url-card__health-badge health--checking';
     el.textContent = i18next.t('healthCheck.checking');
+    el.title = i18next.t('healthCheck.checking');
   } else if (healthStatus === 'online') {
     el.className = 'url-card__health-badge health--online';
-    el.textContent = i18next.t('healthCheck.online');
+    el.textContent = healthInfo?.code
+      ? `${i18next.t('healthCheck.online')} (${healthInfo.code})`
+      : i18next.t('healthCheck.online');
+    el.title =
+      healthInfo?.mode === 'limited'
+        ? i18next.t('healthCheck.limitedOnlineTooltip')
+        : healthInfo?.code
+          ? `HTTP ${healthInfo.code}${Number.isFinite(healthInfo.timeMs) ? ` · ${healthInfo.timeMs}ms` : ''}`
+          : i18next.t('healthCheck.online');
   } else if (healthStatus === 'offline') {
     el.className = 'url-card__health-badge health--offline';
     el.textContent = i18next.t('healthCheck.offline');
+    el.title =
+      healthInfo?.mode === 'limited'
+        ? i18next.t('healthCheck.limitedOfflineTooltip')
+        : healthInfo?.error || i18next.t('healthCheck.offline');
   } else {
     el.style.display = 'none';
   }
 }
 
-function _buildHealthEl(healthStatus) {
+function _buildHealthEl(healthStatus, healthInfo = null) {
   const wrapper = document.createElement('span');
 
   if (!healthStatus) return wrapper;
@@ -437,12 +453,28 @@ function _buildHealthEl(healthStatus) {
   wrapper.appendChild(dot);
 
   const label = document.createElement('span');
-  if (healthStatus === 'online')
-    label.textContent = i18next.t('healthCheck.online');
-  if (healthStatus === 'offline')
+  if (healthStatus === 'online') {
+    label.textContent = healthInfo?.code
+      ? `${i18next.t('healthCheck.online')} (${healthInfo.code})`
+      : i18next.t('healthCheck.online');
+    wrapper.title =
+      healthInfo?.mode === 'limited'
+        ? i18next.t('healthCheck.limitedOnlineTooltip')
+        : healthInfo?.code
+          ? `HTTP ${healthInfo.code}${Number.isFinite(healthInfo.timeMs) ? ` · ${healthInfo.timeMs}ms` : ''}`
+          : i18next.t('healthCheck.online');
+  }
+  if (healthStatus === 'offline') {
     label.textContent = i18next.t('healthCheck.offline');
-  if (healthStatus === 'checking')
+    wrapper.title =
+      healthInfo?.mode === 'limited'
+        ? i18next.t('healthCheck.limitedOfflineTooltip')
+        : healthInfo?.error || i18next.t('healthCheck.offline');
+  }
+  if (healthStatus === 'checking') {
     label.textContent = i18next.t('healthCheck.checking');
+    wrapper.title = i18next.t('healthCheck.checking');
+  }
   wrapper.appendChild(label);
 
   return wrapper;

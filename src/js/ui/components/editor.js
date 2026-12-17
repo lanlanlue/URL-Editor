@@ -1,13 +1,86 @@
 import i18next from '../../core/i18n';
-import { validateUrl, parseUrl } from '../../core/urlParser';
+import { analyzeUrlMetrics, validateUrl, parseUrl } from '../../core/urlParser';
 import { getSavedPresets, openPresetModal } from '../modals/presetModal';
+import { showToast } from './toast';
 
 let urlInputElement;
 let parseButtonElement;
 let historyStorage = null;
+let activeLanguageChangeHandler = null;
 
 const REBUILD_HISTORY_KEY = 'rebuildHistory';
 const MAX_HISTORY = 10;
+
+/**
+ * Detects the active environment name from a domain string.
+ * @param {string} domainStr
+ * @returns {'dev'|'qa'|'staging'|'prod'|null}
+ */
+export function detectEnvFromDomain(domainStr) {
+  if (!domainStr || typeof domainStr !== 'string') return null;
+  const host = domainStr
+    .trim()
+    .replace(/^https?:\/\//i, '')
+    .split('/')[0]
+    .replace(/:\d+$/, '')
+    .toLowerCase();
+  if (!host || host === 'localhost' || /^\d{1,3}(?:\.\d{1,3}){3}$/.test(host)) {
+    return null;
+  }
+  const match = host.match(/(?:^|[.-])(dev|qa|staging|prod)(?:$|[.-])/i);
+  if (match) return match[1].toLowerCase();
+  return host.includes('.') ? 'prod' : null;
+}
+
+/**
+ * Detects an explicit port number from a domain string.
+ * @param {string} domainStr
+ * @returns {string|null}
+ */
+export function detectPortFromDomain(domainStr) {
+  if (!domainStr || typeof domainStr !== 'string') return null;
+  const host = domainStr
+    .trim()
+    .replace(/^https?:\/\//i, '')
+    .split('/')[0];
+  const match = host.match(/:(\d+)$/);
+  return match ? match[1] : null;
+}
+
+function fallbackCopyText(value) {
+  if (
+    typeof document === 'undefined' ||
+    typeof document.execCommand !== 'function'
+  )
+    return false;
+  const textarea = document.createElement('textarea');
+  textarea.value = value;
+  textarea.setAttribute('readonly', '');
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch {
+    ok = false;
+  } finally {
+    textarea.remove();
+  }
+  return ok;
+}
+
+function copyText(value) {
+  if (!value) return Promise.resolve(false);
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    return navigator.clipboard
+      .writeText(value)
+      .then(() => true)
+      .catch(() => fallbackCopyText(value));
+  }
+  return Promise.resolve(fallbackCopyText(value));
+}
 
 function getRebuildHistory() {
   if (historyStorage && typeof historyStorage.get === 'function') {
@@ -93,18 +166,119 @@ export function initUrlEditor(callbacks = {}) {
   const openPresetManageBtn = document.getElementById('open-preset-manage-btn');
   const presetChipsList = document.getElementById('editor-preset-chips');
   const historySelect = document.getElementById('rebuild-history-select');
+  const metricsBarEl = document.getElementById('url-metrics-bar');
+  const lengthWarningEl = document.getElementById('url-length-warning');
+
+  let lastBuiltUrl = '';
+  let lastParamCount = 0;
+  let lastRawLength = 0;
 
   // --- Internal Functions ---
+
+  function syncSwitcherChips(domainValue) {
+    const activeEnv = detectEnvFromDomain(domainValue);
+    document.querySelectorAll('[data-env]').forEach((chip) => {
+      const isActive = Boolean(activeEnv && chip.dataset.env === activeEnv);
+      chip.classList.toggle('chip-btn--accent', isActive);
+      chip.setAttribute('aria-pressed', String(isActive));
+    });
+
+    const activePort = detectPortFromDomain(domainValue);
+    document.querySelectorAll('[data-port]').forEach((chip) => {
+      const isActive = Boolean(activePort && chip.dataset.port === activePort);
+      chip.classList.toggle('chip-btn--accent', isActive);
+      chip.setAttribute('aria-pressed', String(isActive));
+    });
+  }
+
+  function renderUrlMetrics(finalUrl, paramCount, rawLength) {
+    if (metricsBarEl) {
+      metricsBarEl.replaceChildren();
+    }
+    if (lengthWarningEl) {
+      lengthWarningEl.textContent = '';
+      lengthWarningEl.className = 'url-length-warning hidden';
+    }
+    if (!finalUrl) return;
+
+    const metrics = analyzeUrlMetrics(finalUrl, { paramCount, rawLength });
+
+    if (metricsBarEl) {
+      const makePill = (text, extraClass = '') => {
+        const pill = document.createElement('span');
+        pill.className = extraClass
+          ? `url-metric-pill ${extraClass}`
+          : 'url-metric-pill';
+        pill.textContent = text;
+        return pill;
+      };
+
+      const levelClass =
+        metrics.level === 'danger'
+          ? 'url-metric-pill--danger'
+          : metrics.level === 'warn'
+            ? 'url-metric-pill--warn'
+            : '';
+
+      metricsBarEl.appendChild(
+        makePill(
+          i18next.t('editor.metrics.chars', { count: metrics.charLength }),
+          levelClass
+        )
+      );
+      metricsBarEl.appendChild(
+        makePill(
+          i18next.t('editor.metrics.bytes', { count: metrics.byteLength })
+        )
+      );
+      metricsBarEl.appendChild(
+        makePill(
+          i18next.t('editor.metrics.params', { count: metrics.paramCount })
+        )
+      );
+      if (metrics.expansionChars > 0) {
+        metricsBarEl.appendChild(
+          makePill(
+            i18next.t('editor.metrics.encodedExpansion', {
+              raw: metrics.rawLength,
+              encoded: metrics.charLength,
+              diff: metrics.expansionChars,
+              ratio: metrics.expansionRatio,
+            }),
+            'url-metric-pill--expanded'
+          )
+        );
+      }
+    }
+
+    if (lengthWarningEl) {
+      if (metrics.level === 'danger') {
+        lengthWarningEl.textContent = i18next.t('editor.metrics.warn8192', {
+          length: metrics.charLength,
+        });
+        lengthWarningEl.className =
+          'url-length-warning url-length-warning--danger';
+      } else if (metrics.level === 'warn') {
+        lengthWarningEl.textContent = i18next.t('editor.metrics.warn2048', {
+          length: metrics.charLength,
+        });
+        lengthWarningEl.className =
+          'url-length-warning url-length-warning--warn';
+      }
+    }
+  }
 
   function createParamRow(key = '', value = '') {
     const row = document.createElement('div');
     row.classList.add('param-row');
 
     const keyInput = document.createElement('input');
+    keyInput.type = 'text';
     keyInput.value = key;
     keyInput.placeholder = i18next.t('editor.paramKeyPlaceholder');
 
     const valInput = document.createElement('input');
+    valInput.type = 'text';
     valInput.value = value;
     valInput.placeholder = i18next.t('editor.paramValuePlaceholder');
 
@@ -169,8 +343,26 @@ export function initUrlEditor(callbacks = {}) {
       finalUrl = finalUrl.slice(0, -1);
     }
 
+    const baseWithoutSearch = baseUrl.toString().split('?')[0];
+    let rawBase = baseWithoutSearch;
+    if (path === '/' && !searchParams.toString() && rawBase.endsWith('/')) {
+      rawBase = rawBase.slice(0, -1);
+    }
+    const rawPairs = Array.from(paramMap.entries());
+    const rawQuery = rawPairs.map(([k, v]) => `${k}=${v}`).join('&');
+    const rawLength = rawQuery
+      ? rawBase.length + 1 + rawQuery.length
+      : rawBase.length;
+
+    lastBuiltUrl = finalUrl;
+    lastParamCount = paramMap.size;
+    lastRawLength = rawLength;
+
     if (updateOutput) rebuiltUrlEl.textContent = finalUrl;
     if (updateInput) urlInputElement.value = finalUrl;
+
+    syncSwitcherChips(domainInput.value);
+    renderUrlMetrics(finalUrl, paramMap.size, rawLength);
 
     if (duplicateKeys.size > 0) {
       warningEl.textContent = i18next.t('editor.duplicateWarning', {
@@ -300,6 +492,19 @@ export function initUrlEditor(callbacks = {}) {
     });
   }
 
+  if (typeof i18next.on === 'function') {
+    if (activeLanguageChangeHandler && typeof i18next.off === 'function') {
+      i18next.off('languageChanged', activeLanguageChangeHandler);
+    }
+    activeLanguageChangeHandler = () => {
+      updateHistoryDropdown();
+      renderUrlMetrics(lastBuiltUrl, lastParamCount, lastRawLength);
+    };
+    i18next.on('languageChanged', activeLanguageChangeHandler);
+  }
+
+  syncSwitcherChips(domainInput.value);
+
   // --- Event Listeners ---
 
   parseButtonElement.addEventListener('click', () => {
@@ -346,30 +551,30 @@ export function initUrlEditor(callbacks = {}) {
 
   if (qrCodeBtn) {
     qrCodeBtn.addEventListener('click', () => {
-      const currentUrl = rebuiltUrlEl.textContent.trim();
+      const currentUrl = lastBuiltUrl || rebuiltUrlEl.textContent.trim();
       if (currentUrl && callbacks.onQrCode) {
-        callbacks.onQrCode(currentUrl, i18next.t('editor.title'));
+        callbacks.onQrCode(currentUrl, '');
       }
     });
   }
 
   function handleCopy() {
-    const url = rebuiltUrlEl.textContent.trim();
+    const url = lastBuiltUrl || rebuiltUrlEl.textContent.trim();
     if (!url) return;
 
-    navigator.clipboard
-      .writeText(url)
-      .then(() => {
-        rebuiltUrlEl.classList.add('copied');
-        rebuiltUrlEl.textContent = i18next.t('editor.copySuccess');
-        setTimeout(() => {
-          rebuildUrl({ updateOutput: true, updateInput: false });
-          rebuiltUrlEl.classList.remove('copied');
-        }, 1000);
-      })
-      .catch((err) => {
-        console.error('Failed to copy URL: ', err);
+    copyText(url).then((ok) => {
+      if (!ok) return;
+      rebuiltUrlEl.classList.add('copied');
+      rebuiltUrlEl.textContent = i18next.t('editor.copySuccess');
+      showToast(i18next.t('editor.copySuccess'), {
+        type: 'success',
+        duration: 2200,
       });
+      setTimeout(() => {
+        rebuildUrl({ updateOutput: true, updateInput: false });
+        rebuiltUrlEl.classList.remove('copied');
+      }, 1000);
+    });
   }
 
   rebuiltUrlEl.addEventListener('click', handleCopy);

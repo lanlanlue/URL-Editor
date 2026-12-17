@@ -667,3 +667,90 @@ export function parseBatchUrlText(rawText = '', options = {}) {
     },
   };
 }
+
+function countUtf8Bytes(str) {
+  if (typeof TextEncoder !== 'undefined') {
+    return new TextEncoder().encode(str).length;
+  }
+  let bytes = 0;
+  for (let i = 0; i < str.length; i += 1) {
+    const code = str.codePointAt(i);
+    if (code <= 0x7f) bytes += 1;
+    else if (code <= 0x7ff) bytes += 2;
+    else if (code <= 0xffff) bytes += 3;
+    else {
+      bytes += 4;
+      i += 1;
+    }
+  }
+  return bytes;
+}
+
+/**
+ * Computes URL length, UTF-8 byte size, parameter count, encoding expansion,
+ * and compatibility warning level for engineering/QR diagnostics.
+ * @param {string} urlStr
+ * @param {{ paramCount?: number, rawLength?: number }} [options]
+ * @returns {{
+ *   charLength: number,
+ *   byteLength: number,
+ *   rawLength: number,
+ *   expansionChars: number,
+ *   expansionRatio: number,
+ *   paramCount: number,
+ *   level: 'ok'|'warn'|'danger'
+ * }}
+ */
+export function analyzeUrlMetrics(urlStr, options = {}) {
+  if (!urlStr || typeof urlStr !== 'string') {
+    return {
+      charLength: 0,
+      byteLength: 0,
+      rawLength: 0,
+      expansionChars: 0,
+      expansionRatio: 1,
+      paramCount: 0,
+      level: 'ok',
+    };
+  }
+
+  const charLength = urlStr.length;
+  const byteLength = countUtf8Bytes(urlStr);
+
+  let rawLength = Number.isFinite(options.rawLength) ? options.rawLength : null;
+  if (rawLength === null) {
+    try {
+      rawLength = decodeURIComponent(urlStr).length;
+    } catch {
+      rawLength = charLength;
+    }
+  }
+
+  let paramCount = Number.isFinite(options.paramCount)
+    ? options.paramCount
+    : null;
+  if (paramCount === null) {
+    try {
+      const parsed = new URL(urlStr);
+      paramCount = Array.from(parsed.searchParams.keys()).length;
+    } catch {
+      paramCount = 0;
+    }
+  }
+
+  const expansionChars = Math.max(0, charLength - rawLength);
+  const expansionRatio =
+    rawLength > 0 ? Number((charLength / rawLength).toFixed(2)) : 1;
+  const level =
+    charLength > 8192 ? 'danger' : charLength > 2048 ? 'warn' : 'ok';
+
+  return {
+    charLength,
+    byteLength,
+    rawLength,
+    expansionChars,
+    expansionRatio,
+    paramCount,
+    level,
+  };
+}

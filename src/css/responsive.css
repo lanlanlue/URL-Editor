@@ -40,11 +40,20 @@
     width: 100%;
     min-width: 100%;
     max-width: 100%;
+    flex: none !important;
     height: auto;
     border-right: none;
     border-bottom: 1px solid var(--border);
     max-height: none;
     overflow-y: visible;
+  }
+
+  .panel-resizer {
+    display: none;
+  }
+
+  .url-table {
+    min-width: 560px;
   }
 
   .workspace {
@@ -143,12 +152,36 @@
    超小螢幕（≤ 480px）
    —————————————————————— */
 @media (max-width: 480px) {
+  .topnav {
+    padding: 0 0.6rem;
+    gap: 0.4rem;
+  }
+
   .topnav-search {
     display: none;
   }
 
   .topnav-brand {
     width: auto;
+  }
+
+  .topnav-controls {
+    gap: 0.35rem;
+  }
+
+  .scale-switcher {
+    max-width: 7.5rem;
+  }
+
+  .qrcode-logo-input {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .dual-editor-modal {
+    width: 100vw;
+    min-width: 100vw;
+    height: 95vh;
   }
 
   .workspace-toolbar {
@@ -230,9 +263,5 @@
 @media (min-width: 1200px) {
   .topnav-search {
     max-width: 560px;
-  }
-
-  .col-tags {
-    width: 18%;
   }
 }

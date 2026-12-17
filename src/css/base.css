@@ -42,6 +42,14 @@ html.scale-xlarge  { font-size: 21px; }
   html.scale-xlarge  { font-size: 26.5px; }
 }
 
+html.marketing-toolkit-disabled [data-marketing-toolkit] {
+  display: none !important;
+}
+
+html.is-i18n-pending body {
+  opacity: 0;
+}
+
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
   background: var(--bg);
@@ -75,7 +83,7 @@ body {
   align-items: center;
   gap: 0.5rem;
   flex-shrink: 0;
-  width: calc(var(--sidebar-width) - 1rem);
+  width: auto;
 }
 
 .topnav-logo {
@@ -155,7 +163,9 @@ body {
 
 .language-switcher,
 .scale-switcher {
-  background: var(--surface);
+  width: auto;
+  flex-shrink: 0;
+  background: var(--input-bg, var(--surface));
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   color: var(--text-secondary);
@@ -240,9 +250,9 @@ body.is-resizing .panel-resizer {
    Left Sidebar (URL 編輯工作區)
    —————————————————————— */
 .sidebar {
-  flex: var(--editor-width-ratio, 1.15);
-  min-width: var(--sidebar-min-width, min(100%, 22rem));
-  max-width: var(--sidebar-max-width, 75vw);
+  flex: var(--editor-width-ratio, 0.67);
+  min-width: var(--sidebar-min-width, min(100%, 20rem));
+  max-width: var(--sidebar-max-width, 44rem);
   flex-shrink: 0;
   background: var(--surface);
   border-right: 1px solid var(--border);
@@ -250,6 +260,10 @@ body.is-resizing .panel-resizer {
   flex-direction: column;
   overflow-y: auto;
   overflow-x: hidden;
+}
+
+html[style*="--saved-sidebar-width"] .sidebar {
+  flex: 0 0 var(--saved-sidebar-width);
 }
 
 .sidebar::-webkit-scrollbar { width: 4px; }
@@ -415,15 +429,15 @@ button:focus-visible {
 }
 
 .btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--btn-primary-bg, var(--accent));
+  border-color: var(--btn-primary-bg, var(--accent));
   color: #fff;
   font-weight: 600;
 }
 
 .btn-primary:hover {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
+  background: var(--btn-primary-hover, var(--accent-hover));
+  border-color: var(--btn-primary-hover, var(--accent-hover));
   color: #fff;
 }
 
@@ -536,34 +550,49 @@ button:focus-visible {
 /* ——————————————————————
    Form Inputs
    —————————————————————— */
-input[type="text"], input[type="search"],
-input[type="url"], select, textarea {
-  background: var(--surface-hover);
-  border: 1px solid var(--border);
+input:not([type]),
+input[type="text"],
+input[type="search"],
+input[type="url"],
+input[type="password"],
+input[type="email"],
+input[type="number"],
+select,
+textarea {
+  background: var(--input-bg, var(--surface-hover));
+  border: 1px solid var(--input-border, var(--border));
   border-radius: var(--radius-md);
-  color: var(--text-primary);
+  color: var(--input-text, var(--text-primary));
   font-size: 0.8rem;
   font-family: inherit;
   padding: 0.38rem 0.6rem;
   outline: none;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, background 0.15s;
   width: 100%;
 }
 
+input:not([type])::placeholder,
 input[type="text"]::placeholder,
 input[type="search"]::placeholder,
 input[type="url"]::placeholder,
+input[type="password"]::placeholder,
+input[type="email"]::placeholder,
+input[type="number"]::placeholder,
 textarea::placeholder {
-  color: var(--text-muted);
+  color: var(--input-placeholder, var(--text-muted));
 }
 
+input:not([type]):focus,
 input[type="text"]:focus,
 input[type="search"]:focus,
 input[type="url"]:focus,
+input[type="password"]:focus,
+input[type="email"]:focus,
+input[type="number"]:focus,
 select:focus,
 textarea:focus {
-  border-color: var(--border-strong);
-  background: var(--surface);
+  border-color: var(--accent-ring, var(--border-strong));
+  background: var(--input-focus-bg, var(--surface));
 }
 
 select {

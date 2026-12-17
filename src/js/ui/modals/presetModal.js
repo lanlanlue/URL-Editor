@@ -1,4 +1,5 @@
 import i18next from '../../core/i18n';
+import { showToast } from '../components/toast';
 
 const PRESETS_STORAGE_KEY = 'paramPresets';
 
@@ -155,13 +156,13 @@ export function initPresetModal() {
       const rawParams = paramsInput.value.trim();
 
       if (!name || !rawParams) {
-        alert(i18next.t('presets.inputRequiredAlert'));
+        showToast(i18next.t('presets.inputRequiredAlert'), { type: 'warning' });
         return;
       }
 
       const paramsList = parseRawParams(rawParams);
       if (paramsList.length === 0) {
-        alert(i18next.t('presets.invalidParamsAlert'));
+        showToast(i18next.t('presets.invalidParamsAlert'), { type: 'warning' });
         return;
       }
 
@@ -227,12 +228,16 @@ function renderPresetsList() {
         const newName = nameInput.value.trim();
         const newRawParams = paramsInput.value.trim();
         if (!newName || !newRawParams) {
-          alert(i18next.t('presets.inputRequiredAlert'));
+          showToast(i18next.t('presets.inputRequiredAlert'), {
+            type: 'warning',
+          });
           return;
         }
         const newParamsList = parseRawParams(newRawParams);
         if (newParamsList.length === 0) {
-          alert(i18next.t('presets.invalidParamsAlert'));
+          showToast(i18next.t('presets.invalidParamsAlert'), {
+            type: 'warning',
+          });
           return;
         }
 

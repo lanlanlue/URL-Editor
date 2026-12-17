@@ -1,5 +1,6 @@
 import i18next from '../../core/i18n';
 import { parseBatchUrlText } from '../../core/urlParser';
+import { showToast } from '../components/toast';
 
 let currentExistingUrls = [];
 let currentBatchItems = [];
@@ -69,7 +70,9 @@ export function initBatchImportModal() {
       const itemsToImport = currentBatchItems.filter((item) => item.selected);
 
       if (itemsToImport.length === 0) {
-        alert(i18next.t('batchImport.noSelectedAlert'));
+        showToast(i18next.t('batchImport.noSelectedAlert'), {
+          type: 'warning',
+        });
         return;
       }
 
@@ -77,8 +80,9 @@ export function initBatchImportModal() {
         batchImportCallbacks.onImport(itemsToImport);
       }
 
-      alert(
-        i18next.t('batchImport.successAlert', { count: itemsToImport.length })
+      showToast(
+        i18next.t('batchImport.successAlert', { count: itemsToImport.length }),
+        { type: 'success' }
       );
       handleClose();
     });

@@ -1,6 +1,7 @@
 import { initDarkMode } from './core/darkMode.js';
 import i18next, { updateContent, i18nReady } from './core/i18n.js';
 import { createUrlCard, createUrlRow } from './ui/components/urlCard.js';
+import { showToast } from './ui/components/toast.js';
 import {
   configureEditorStorage,
   initUrlEditor,
@@ -138,6 +139,7 @@ let lastPersistedEntities = new Map();
 // Transient per-entry health status (id -> 'checking' | 'online' | 'offline').
 // Kept out of appState.urls so it is never persisted, synced or stamped.
 const runtimeHealthStatus = new Map();
+const runtimeHealthDetails = new Map();
 let lastPersistedPresetIds = new Set();
 let lastPersistedPresetSnapshots = new Map();
 const syncDeviceId = getDeviceId();
@@ -207,6 +209,12 @@ function normalizeUrlEntries(entries = []) {
 }
 
 function applyMarketingToolkitVisibility(enabled) {
+  if (typeof document !== 'undefined') {
+    document.documentElement.classList.toggle(
+      'marketing-toolkit-disabled',
+      !enabled
+    );
+  }
   document.querySelectorAll('[data-marketing-toolkit]').forEach((element) => {
     element.classList.toggle('hidden', !enabled);
     element.hidden = !enabled;
@@ -548,6 +556,15 @@ function saveUrlToHistory(url) {
     appState.urls.push(newEntry);
     saveState();
     renderUrlList();
+    showToast(i18next.t('editor.savedToast'), {
+      type: 'success',
+      duration: 2500,
+    });
+  } else {
+    showToast(i18next.t('editor.alreadySavedToast'), {
+      type: 'info',
+      duration: 2500,
+    });
   }
 }
 
@@ -657,19 +674,26 @@ async function runSingleHealthCheck(targetUrl, targetId) {
   const entry = appState.urls.find((u) => u.id === targetId);
   if (!entry) return;
   runtimeHealthStatus.set(targetId, 'checking');
+  runtimeHealthDetails.delete(targetId);
   renderUrlList();
   try {
     const res = await runEntryCheck(entry, (u, t, o) =>
       checkUrlHealth(u, t, o)
     );
     runtimeHealthStatus.set(targetId, res.status);
+    runtimeHealthDetails.set(targetId, res);
   } catch (error) {
     console.error('Health check failed.', error);
     runtimeHealthStatus.set(targetId, 'offline');
+    runtimeHealthDetails.set(targetId, {
+      status: 'offline',
+      error: error?.message || 'Error',
+    });
   } finally {
     // Never leave a card stuck on 'checking'.
     if (runtimeHealthStatus.get(targetId) === 'checking') {
       runtimeHealthStatus.delete(targetId);
+      runtimeHealthDetails.delete(targetId);
     }
     renderUrlList();
   }
@@ -678,7 +702,8 @@ async function runSingleHealthCheck(targetUrl, targetId) {
 // Overlays the transient health status for display only.
 function _withRuntimeHealth(entry) {
   const status = runtimeHealthStatus.get(entry.id);
-  return status ? { ...entry, healthStatus: status } : entry;
+  const healthInfo = runtimeHealthDetails.get(entry.id) || null;
+  return status ? { ...entry, healthStatus: status, healthInfo } : entry;
 }
 
 // 建立共用 callbacks 物件（卡片與表格行列共用）
@@ -743,7 +768,9 @@ function createCardElement(entry, urlsToRender) {
 function _updateStatBadges(urlsToRender) {
   const countBadge = document.getElementById('workspace-count-badge');
   if (countBadge) {
-    countBadge.textContent = `${urlsToRender.length} 筆`;
+    countBadge.textContent = i18next.t('urlList.countBadge', {
+      count: urlsToRender.length,
+    });
   }
   const statTotal = document.getElementById('stat-total');
   if (statTotal) statTotal.textContent = appState.urls.length;
@@ -770,7 +797,10 @@ function renderUrlList() {
   // Runtime health status of deleted/replaced entries must not linger (it
   // would resurface if the same id returns, e.g. via a sync restore).
   runtimeHealthStatus.forEach((_status, id) => {
-    if (!existingIds.has(id)) runtimeHealthStatus.delete(id);
+    if (!existingIds.has(id)) {
+      runtimeHealthStatus.delete(id);
+      runtimeHealthDetails.delete(id);
+    }
   });
 
   // 更新統計 Badge
@@ -926,10 +956,11 @@ function importUrlJson(file) {
         appState.selectedIds.clear();
         saveState();
         renderUrlList();
-        alert(
+        showToast(
           i18next.t('urlList.importSuccess', {
             count: appState.urls.length,
-          })
+          }),
+          { type: 'success' }
         );
         const settingsDialog = document.getElementById('settings-modal');
         if (
@@ -944,7 +975,7 @@ function importUrlJson(file) {
       }
     } catch (err) {
       console.warn('[Import JSON Failed]:', err);
-      alert(i18next.t('urlList.importError'));
+      showToast(i18next.t('urlList.importError'), { type: 'error' });
     }
   };
   reader.readAsText(file);
@@ -995,7 +1026,9 @@ function importUrlCsv(file) {
         });
         saveState();
         renderUrlList();
-        alert(i18next.t('urlList.importSuccess', { count }));
+        showToast(i18next.t('urlList.importSuccess', { count }), {
+          type: 'success',
+        });
         const settingsDialog = document.getElementById('settings-modal');
         if (
           settingsDialog &&
@@ -1005,11 +1038,11 @@ function importUrlCsv(file) {
           settingsDialog.close();
         }
       } else {
-        alert(i18next.t('urlList.importError'));
+        showToast(i18next.t('urlList.importError'), { type: 'error' });
       }
     } catch (err) {
       console.warn('[Import CSV Failed]:', err);
-      alert(i18next.t('urlList.importError'));
+      showToast(i18next.t('urlList.importError'), { type: 'error' });
     }
   };
   reader.readAsText(file);
@@ -1069,9 +1102,17 @@ function initPanelResizer() {
   const appBody = document.querySelector('.app-body');
   if (!resizer || !sidebar || !appBody) return;
 
-  const savedWidth = localStorage.getItem('sidebarWidth');
-  if (savedWidth && window.innerWidth > 768) {
-    sidebar.style.flex = `0 0 ${savedWidth}px`;
+  const savedWidth = Number(localStorage.getItem('sidebarWidth'));
+  if (
+    window.innerWidth > 768 &&
+    Number.isFinite(savedWidth) &&
+    savedWidth >= 320
+  ) {
+    const clampedWidth = Math.max(
+      320,
+      Math.min(Math.round(savedWidth), Math.max(320, window.innerWidth - 360))
+    );
+    sidebar.style.flex = `0 0 ${clampedWidth}px`;
   }
 
   let isDragging = false;
@@ -1219,11 +1260,12 @@ async function bootstrap() {
   if (isStorageUnreadable()) {
     // An empty id list would wipe every check history, and a bootstrap save
     // would replace the unreadable record. Leave both untouched and warn.
-    alert(
+    showToast(
       i18next.t('storage.unreadableWarning', {
         defaultValue:
           'Your saved data could not be decrypted. It has not been modified, and changes made in this session will not be saved. Reload to retry, or restore from a backup or cloud sync.',
-      })
+      }),
+      { type: 'error', duration: 0 }
     );
     showUnreadableNotice();
   } else {
@@ -1563,7 +1605,7 @@ async function bootstrap() {
           ? appState.urls.filter((u) => appState.selectedIds.has(u.id))
           : filtered;
       if (targets.length === 0) {
-        alert(i18next.t('urlList.noUrls') || '清單中沒有網址可進行即時測試。');
+        showToast(i18next.t('urlList.noUrls'), { type: 'warning' });
         return;
       }
       openLiveTestModal({
@@ -1589,9 +1631,13 @@ async function bootstrap() {
           ? appState.urls.filter((u) => appState.selectedIds.has(u.id))
           : filtered;
       if (targets.length === 0) {
-        alert(i18next.t('urlList.noUrls') || '清單中沒有網址可進行連線檢查。');
+        showToast(i18next.t('urlList.noUrls'), { type: 'warning' });
         return;
       }
+      showToast(
+        i18next.t('healthCheck.batchStarted', { count: targets.length }),
+        { type: 'info', duration: 2500 }
+      );
       targets.forEach((entry) => {
         runSingleHealthCheck(entry.url, entry.id);
       });
@@ -1606,7 +1652,7 @@ async function bootstrap() {
           ? appState.selectedIds
           : new Set(filtered.map((u) => u.id));
       if (targetIds.size === 0) {
-        alert(i18next.t('urlList.noUrls') || '清單中沒有網址可進行替換。');
+        showToast(i18next.t('urlList.noUrls'), { type: 'warning' });
         return;
       }
       openMaintenanceModal({
@@ -1634,10 +1680,7 @@ async function bootstrap() {
   if (batchAddTagBtn) {
     batchAddTagBtn.addEventListener('click', () => {
       if (appState.selectedIds.size === 0) {
-        alert(
-          i18next.t('urlList.batch.noSelection') ||
-            '請先勾選要新增標籤的網址項目。'
-        );
+        showToast(i18next.t('urlList.batch.noSelection'), { type: 'warning' });
         return;
       }
       const newTag = prompt(i18next.t('urlList.batch.promptAddTag'));
@@ -1667,7 +1710,7 @@ async function bootstrap() {
           ? appState.urls.filter((entry) => appState.selectedIds.has(entry.id))
           : filtered;
       if (targets.length === 0) {
-        alert(i18next.t('urlList.noUrls') || '清單中沒有網址可供匯出。');
+        showToast(i18next.t('urlList.noUrls'), { type: 'warning' });
         return;
       }
       exportUrlJson(
@@ -1716,6 +1759,11 @@ async function bootstrap() {
         if (targetBody) {
           const isCollapsed = targetBody.classList.toggle('collapsed');
           btn.textContent = isCollapsed ? '▸' : '▾';
+          const label = isCollapsed
+            ? i18next.t('sidebar.expand')
+            : i18next.t('sidebar.collapse');
+          btn.title = label;
+          btn.setAttribute('aria-label', label);
         }
       }
     });
@@ -1740,6 +1788,7 @@ async function bootstrap() {
     document.documentElement.lang = i18next.language;
     document.title = i18next.t('appTitle');
     updateContent();
+    document.documentElement.classList.remove('is-i18n-pending');
 
     renderUrlList();
 

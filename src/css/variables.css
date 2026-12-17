@@ -3,6 +3,8 @@
    ========================================================================== */
 
 :root {
+  color-scheme: dark;
+
   /* Neutral palette */
   --neutral-950: #0a0a0a;
   --neutral-900: #111111;
@@ -15,11 +17,13 @@
   --neutral-100: #f5f5f5;
   --neutral-50:  #fafafa;
 
-  /* Accent — Emerald 500 */
-  --accent:        #10b981;
-  --accent-hover:  #059669;
-  --accent-subtle: rgba(16, 185, 129, 0.12);
-  --accent-ring:   rgba(16, 185, 129, 0.3);
+  /* Accent — Emerald */
+  --accent:           #10b981;
+  --accent-hover:     #059669;
+  --accent-subtle:    rgba(16, 185, 129, 0.12);
+  --accent-ring:      rgba(16, 185, 129, 0.3);
+  --btn-primary-bg:   #047857;
+  --btn-primary-hover:#065f46;
 
   /* Semantic surfaces (預設深色 Dark-first) */
   --bg:            var(--neutral-950);
@@ -28,10 +32,17 @@
   --border:        var(--neutral-800);
   --border-strong: var(--neutral-700);
 
+  /* Inputs (Dark-first) */
+  --input-bg:          #18181b;
+  --input-focus-bg:    #111111;
+  --input-text:        var(--neutral-50);
+  --input-border:      var(--neutral-700);
+  --input-placeholder: #8c8c8c;
+
   /* Typography */
   --text-primary:   var(--neutral-50);
-  --text-secondary: var(--neutral-400);
-  --text-muted:     var(--neutral-500);
+  --text-secondary: #c4c4c4;
+  --text-muted:     #949494;
 
   /* Semantic status */
   --status-online:  #10b981;
@@ -50,8 +61,8 @@
 
   /* Layout dimensions */
   --topnav-height: 3.25rem;
-  --editor-width-ratio: 1.15;
-  --sidebar-min-width: min(100%, 22rem);
+  --editor-width-ratio: 0.67;
+  --sidebar-min-width: min(100%, 20rem);
   --sidebar-max-width: 44rem;
 
   /* Legacy aliases (used by JS-generated cards/modals) */
@@ -72,6 +83,14 @@
 html.light,
 body.light,
 .light {
+  color-scheme: light;
+  --accent:           #047857;
+  --accent-hover:     #065f46;
+  --accent-subtle:    rgba(4, 120, 87, 0.1);
+  --accent-ring:      rgba(4, 120, 87, 0.3);
+  --btn-primary-bg:   #047857;
+  --btn-primary-hover:#065f46;
+
   --bg:            #f8fafc;
   --surface:       #ffffff;
   --surface-hover: #f1f5f9;
@@ -80,6 +99,12 @@ body.light,
   --text-primary:  #0f172a;
   --text-secondary:#475569;
   --text-muted:    #64748b;
+
+  --input-bg:          #ffffff;
+  --input-focus-bg:    #ffffff;
+  --input-text:        #0f172a;
+  --input-border:      #cbd5e1;
+  --input-placeholder: #64748b;
 
   --bg-color:    var(--bg);
   --text-color:  var(--text-primary);
@@ -99,14 +124,28 @@ body.light,
 html.dark,
 body.dark,
 .dark {
+  color-scheme: dark;
+  --accent:           #10b981;
+  --accent-hover:     #059669;
+  --accent-subtle:    rgba(16, 185, 129, 0.12);
+  --accent-ring:      rgba(16, 185, 129, 0.3);
+  --btn-primary-bg:   #047857;
+  --btn-primary-hover:#065f46;
+
   --bg:            var(--neutral-950);
   --surface:       var(--neutral-900);
   --surface-hover: var(--neutral-800);
   --border:        var(--neutral-800);
   --border-strong: var(--neutral-700);
   --text-primary:   var(--neutral-50);
-  --text-secondary: var(--neutral-400);
-  --text-muted:     var(--neutral-500);
+  --text-secondary: #c4c4c4;
+  --text-muted:     #949494;
+
+  --input-bg:          #18181b;
+  --input-focus-bg:    #111111;
+  --input-text:        var(--neutral-50);
+  --input-border:      var(--neutral-700);
+  --input-placeholder: #8c8c8c;
 
   --bg-color:    var(--bg);
   --text-color:  var(--text-primary);

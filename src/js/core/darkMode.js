@@ -1,3 +1,5 @@
+import i18next from './i18n.js';
+
 export function initDarkMode(options = {}) {
   const toggleBtn = document.getElementById('toggle-dark');
   const htmlEl = document.documentElement;
@@ -7,18 +9,30 @@ export function initDarkMode(options = {}) {
     return;
   }
 
+  const updateToggleLabel = (theme) => {
+    const label =
+      theme === 'dark'
+        ? i18next.t('header.switchToLight', {
+            defaultValue: '切換為亮色主題',
+          })
+        : i18next.t('header.switchToDark', {
+            defaultValue: '切換為深色主題',
+          });
+    toggleBtn.title = label;
+    toggleBtn.setAttribute('aria-label', label);
+  };
+
   const applyTheme = (theme) => {
     if (theme === 'dark') {
       htmlEl.classList.add('dark');
       htmlEl.classList.remove('light');
       toggleBtn.textContent = '🌙';
-      toggleBtn.title = '切換為亮色主題';
     } else {
       htmlEl.classList.remove('dark');
       htmlEl.classList.add('light');
       toggleBtn.textContent = '☀️';
-      toggleBtn.title = '切換為深色主題';
     }
+    updateToggleLabel(theme);
     // 將使用者的選擇儲存起來
     try {
       localStorage.setItem('theme', theme);
@@ -26,6 +40,12 @@ export function initDarkMode(options = {}) {
       console.error('Failed to access localStorage', e);
     }
   };
+
+  if (typeof i18next.on === 'function') {
+    i18next.on('languageChanged', () => {
+      updateToggleLabel(htmlEl.classList.contains('dark') ? 'dark' : 'light');
+    });
+  }
 
   const initializeTheme = () => {
     try {
