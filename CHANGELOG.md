@@ -4,6 +4,15 @@
 
 ---
 
+## [2.4.1] - 2026-12-18
+
+### 🐛 修正 (Fixes)
+- **QR Code 彈窗複製回饋與 Modal 內剪貼簿相容性**：將 fallback `<textarea>` 改為掛載於開啟中的 `<dialog>` 內（避開 `document.body` 的 `inert` 鎖定），新增 Clipboard API 逾時降級、手動複製選取提示、`#qrcode-copy-status` 膠囊狀態列與 `toast.js` top-layer Popover 關閉／重置處理。
+- **首屏靜態文案對齊與載入統計 Skeleton**：將 `index.html` 靜態預設文字完全對齊 `zh-TW` 語系字典（含搜尋框、快速工具與操作按鈕），並於 `popup-init.js` 加上 `is-state-loading` Skeleton 樣式，消除重整時文字與 `0 → N` 數字閃爍。
+- **英文語系預設參數包在地化與不可變保護**：新增 `getPresetDisplayName()` 與 `presets.defaults` 多語系鍵值，讓未經自訂更名的內建預設包於 `EN` 模式顯示為 `QA Env`、`Debug & Mock`、`Test Token` 並隨語系切換即時更新；同時修正 `getSavedPresets()` 直接回傳 `DEFAULT_PRESETS` 參考的潛在變動問題。
+
+---
+
 ## [2.4.0] - 2026-12-17
 
 ### 🚀 新增功能 (Features)
