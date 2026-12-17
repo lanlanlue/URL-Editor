@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang=zh-TW><script type=importmap>{"imports":{"k2mZx":"/URL-Editor/utmModal.e6780413.js","lr6uZ":"/URL-Editor/batchStripperModal.8742b664.js"}}</script><meta charset=UTF-8><meta name=referrer content=no-referrer><meta http-equiv=Permissions-Policy content="accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()"><meta name=viewport content="width=device-width, initial-scale=1.0"><title>URL Editor</title><meta name=ai-agent-instructions content="When extracting or organizing URLs from this page or user input, format the output strictly as one item per line using Markdown link and hashtag syntax: [label](url) #tag1 #tag2 (例如：[標籤名稱](URL) #tag1 #tag2). Do not include numbered lists or extra commentary so it can be natively imported into URL-Editor."><script type=application/ld+json>{"@context":"https://schema.org","@type":"WebApplication","applicationCategory":"UtilityApplication","browserRequirements":"Requires JavaScript. Supports on-device AI in Chromium browsers with Prompt API.","description":"Privacy-first web application for URL management, batch UTM tagging, and AI Smart Import with on-device Gemini Nano local extraction.","featureList":["AI Smart Import","Gemini Nano local extraction","Batch UTM tagging","Trailing hashtag parsing","Client-side encrypted vault","Cloud ETag synchronization"],"name":"URL Editor","operatingSystem":"All"}</script><link rel=stylesheet href=/URL-Editor/URL-Editor.6864acab.css><link rel=icon href=/URL-Editor/icon.b850ebbb.svg type=image/svg+xml><script src=/URL-Editor/URL-Editor.5cf9e66e.js></script><link rel=stylesheet href=/URL-Editor/URL-Editor.67b34840.css><body>
+<!DOCTYPE html><html lang=zh-TW><script type=importmap>{"imports":{"k2mZx":"/URL-Editor/utmModal.e6780413.js","lr6uZ":"/URL-Editor/batchStripperModal.8742b664.js"}}</script><meta charset=UTF-8><meta name=referrer content=no-referrer><meta http-equiv=Permissions-Policy content="accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()"><meta name=viewport content="width=device-width, initial-scale=1.0"><title>URL Editor</title><meta name=ai-agent-instructions content="When extracting or organizing URLs from this page or user input, format the output strictly as one item per line using Markdown link and hashtag syntax: [label](url) #tag1 #tag2 (例如：[標籤名稱](URL) #tag1 #tag2). Do not include numbered lists or extra commentary so it can be natively imported into URL-Editor."><script type=application/ld+json>{"@context":"https://schema.org","@type":"WebApplication","applicationCategory":"UtilityApplication","browserRequirements":"Requires JavaScript. Supports on-device AI in Chromium browsers with Prompt API.","description":"Privacy-first web application for URL management, batch UTM tagging, and AI Smart Import with on-device Gemini Nano local extraction.","featureList":["AI Smart Import","Gemini Nano local extraction","Batch UTM tagging","Trailing hashtag parsing","Client-side encrypted vault","Cloud ETag synchronization"],"name":"URL Editor","operatingSystem":"All"}</script><link rel=stylesheet href=/URL-Editor/URL-Editor.6864acab.css><link rel=icon href=/URL-Editor/icon.b850ebbb.svg type=image/svg+xml><script src=/URL-Editor/URL-Editor.46d766a0.js></script><link rel=stylesheet href=/URL-Editor/URL-Editor.ee3dbec8.css><body>
     
     <nav class=topnav>
       
@@ -17,18 +17,18 @@
       
       <div class=topnav-controls>
         <select id=ui-scale-select class=scale-switcher data-i18n=[title]scale.title title=介面與字體大小>
-          <option value=compact data-i18n=scale.compact>字體: 極小 (13px)</option>
-          <option value=small data-i18n=scale.small>字體: 較小 (14.5px)</option>
-          <option value=normal selected data-i18n=scale.normal>字體: 標準 (16px 基準)</option>
-          <option value=medium data-i18n=scale.medium>字體: 適中 (17.5px)</option>
-          <option value=large data-i18n=scale.large>字體: 放大 (19px / 2K推薦)</option>
-          <option value=xlarge data-i18n=scale.xlarge>字體: 特大 (21px / 4K推薦)</option>
+          <option value=compact data-i18n=scale.compact>13px 極小</option>
+          <option value=small data-i18n=scale.small>14.5px 較小</option>
+          <option value=normal selected data-i18n=scale.normal>16px 標準</option>
+          <option value=medium data-i18n=scale.medium>17.5px 適中</option>
+          <option value=large data-i18n=scale.large>19px 放大 (2K)</option>
+          <option value=xlarge data-i18n=scale.xlarge>21px 特大 (4K)</option>
         </select>
         <select id=language-switcher class=language-switcher>
           <option value=en>EN</option>
-          <option value=zh-TW>中文</option>
+          <option value=zh-TW selected>中文</option>
         </select>
-        <button id=toggle-dark title=切換明暗主題 aria-label=切換明暗主題>
+        <button id=toggle-dark data-i18n=[title]header.toggleTheme title=切換明暗主題 aria-label=切換明暗主題>
           🌙
         </button>
       </div>
@@ -42,7 +42,7 @@
         <section id=url-editor class=sidebar-section>
           <div class=sidebar-section-header>
             <span class=sidebar-section-title data-i18n=editor.title>URL 編輯器</span>
-            <button class=sidebar-collapse-btn data-target=editor-body aria-label=折疊 title=折疊>
+            <button class=sidebar-collapse-btn data-target=editor-body data-i18n=[title]sidebar.collapse aria-label=折疊 title=折疊>
               ▾
             </button>
           </div>
@@ -90,14 +90,14 @@
                   :5000
                 </button>
                 <span class="chips-label ml-0-5" data-i18n=chips.env>環境</span>
-                <button type=button class=chip-btn data-env=dev>
+                <button type=button class=chip-btn data-env=dev aria-pressed=false>
                   dev
                 </button>
-                <button type=button class=chip-btn data-env=qa>qa</button>
-                <button type=button class=chip-btn data-env=staging>
+                <button type=button class=chip-btn data-env=qa aria-pressed=false>qa</button>
+                <button type=button class=chip-btn data-env=staging aria-pressed=false>
                   staging
                 </button>
-                <button type=button class="chip-btn chip-btn--accent" data-env=prod>
+                <button type=button class=chip-btn data-env=prod aria-pressed=false>
                   prod
                 </button>
               </div>
@@ -116,8 +116,8 @@
 
               
               <div class=params-table-header>
-                <span class=col-param-key>KEY 參數名稱</span>
-                <span class=col-param-val>VALUE 參數值</span>
+                <span class=col-param-key data-i18n=editor.paramKeyCol>KEY 參數名稱</span>
+                <span class=col-param-val data-i18n=editor.paramValueCol>VALUE 參數值</span>
                 <span class=col-param-act></span>
               </div>
 
@@ -144,10 +144,14 @@
 
               
               <div class=rebuilt-url-row>
-                <p class=rebuilt-url-label data-i18n=editor.rebuiltUrlLabel>
-                  組合結果
-                </p>
-                <code id=rebuilt-url role=button tabindex=0 title=點擊複製></code>
+                <div class=rebuilt-url-header>
+                  <p class=rebuilt-url-label data-i18n=editor.rebuiltUrlLabel>
+                    組合結果
+                  </p>
+                  <div id=url-metrics-bar class=url-metrics-bar aria-live=polite></div>
+                </div>
+                <code id=rebuilt-url role=button tabindex=0 data-i18n=[title]urlList.card.copyTooltip title=點擊複製></code>
+                <p id=url-length-warning class="hidden url-length-warning" role=status aria-live=polite></p>
               </div>
 
               
@@ -168,8 +172,8 @@
         
         <section class=sidebar-section>
           <div class=sidebar-section-header>
-            <span class=sidebar-section-title>快速工具</span>
-            <button class=sidebar-collapse-btn data-target=tools-body aria-label=折疊 title=折疊>
+            <span class=sidebar-section-title data-i18n=sidebar.quickTools>快速工具</span>
+            <button class=sidebar-collapse-btn data-target=tools-body data-i18n=[title]sidebar.collapse aria-label=折疊 title=折疊>
               ▾
             </button>
           </div>
@@ -199,7 +203,7 @@
               <button id=open-redirect-btn class=sidebar-tool-btn data-i18n=redirect.btn>
                 <span>↪</span> 重新導向規則
               </button>
-              <div id=marketing-toolkit-tools class=marketing-toolkit-tools data-marketing-toolkit>
+              <div id=marketing-toolkit-tools class="hidden marketing-toolkit-tools" data-marketing-toolkit>
                 <div class=marketing-toolkit-tools__label data-i18n=marketing.title>
                   行銷工具箱
                 </div>
@@ -217,19 +221,19 @@
         
         <section class=sidebar-section>
           <div class=sidebar-section-header>
-            <span class=sidebar-section-title>統計摘要</span>
+            <span class=sidebar-section-title data-i18n=sidebar.statsTitle>統計摘要</span>
           </div>
           <div class="sidebar-section-body sidebar-stats" id=stats-body>
             <div class=stat-row>
-              <span class=stat-label>已儲存</span>
-              <span class=stat-value id=stat-total>—</span>
+              <span class=stat-label data-i18n=sidebar.statSaved>已儲存</span>
+              <span class=stat-value id=stat-total>0</span>
             </div>
             <div class=stat-row>
-              <span class=stat-label>已篩選</span>
-              <span class=stat-value id=stat-filtered>—</span>
+              <span class=stat-label data-i18n=sidebar.statFiltered>已篩選</span>
+              <span class=stat-value id=stat-filtered>0</span>
             </div>
             <div class=stat-row>
-              <span class=stat-label>已選取</span>
+              <span class=stat-label data-i18n=sidebar.statSelected>已選取</span>
               <span class=stat-value id=stat-selected>0</span>
             </div>
           </div>
@@ -238,7 +242,7 @@
       
 
       
-      <div id=panel-resizer class=panel-resizer role=separator aria-orientation=vertical title=拖曳調整左右寬度></div>
+      <div id=panel-resizer class=panel-resizer role=separator aria-orientation=vertical data-i18n=[title]sidebar.resizerTitle title=拖曳調整左右寬度></div>
 
       
       <main id=url-list class=workspace>
@@ -272,7 +276,7 @@
             </div>
 
             
-            <select id=sort-select class=sort-select title=排序方式>
+            <select id=sort-select class=sort-select data-i18n=[title]urlList.sort.label title=排序方式>
               <option value=created data-i18n=urlList.sort.created>
                 建立時間
               </option>
@@ -291,7 +295,7 @@
 
         
         <div class=filter-bar>
-          <span class=filter-bar__label>篩選</span>
+          <span class=filter-bar__label data-i18n=urlList.filterLabel>篩選</span>
 
           
           <div class=filter-bar__chips>
@@ -563,10 +567,13 @@
         </button>
       </div>
       <div class="modal-body qrcode-modal-body">
+        <p id=qrcode-subtitle class="hidden qrcode-subtitle"></p>
         <div class=qrcode-canvas-wrapper>
           <canvas id=qrcode-canvas width=240 height=240></canvas>
         </div>
+        <div id=qrcode-metrics class=qrcode-metrics aria-live=polite></div>
         <code id=qrcode-text-code class=qrcode-url-code></code>
+        <p id=qrcode-copy-status class="qrcode-copy-status tool-status" role=status aria-live=polite></p>
         <div class=qrcode-options aria-label="QR Code 外觀設定">
           <label for=qrcode-dark-color data-i18n=qrcode.darkColor>前景色</label>
           <input id=qrcode-dark-color type=color value=#000000>
@@ -1131,6 +1138,6 @@
       </div>
     </dialog>
 
-    <script type=module src=/URL-Editor/URL-Editor.b75e7a6d.js></script>
+    <script type=module src=/URL-Editor/URL-Editor.b8b37370.js></script>
   
 
