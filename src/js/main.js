@@ -1788,9 +1788,11 @@ async function bootstrap() {
     document.documentElement.lang = i18next.language;
     document.title = i18next.t('appTitle');
     updateContent();
-    document.documentElement.classList.remove('is-i18n-pending');
-
     renderUrlList();
+    document.documentElement.classList.remove(
+      'is-i18n-pending',
+      'is-state-loading'
+    );
 
     const langSwitcher = document.getElementById('language-switcher');
     if (langSwitcher) {

@@ -204,7 +204,12 @@
     "saveEditBtn": "💾 儲存",
     "cancelEditBtn": "✕ 取消",
     "inputRequiredAlert": "請輸入預設包名稱與參數內容！",
-    "invalidParamsAlert": "無法解析無效的參數格式。"
+    "invalidParamsAlert": "無法解析無效的參數格式。",
+    "defaults": {
+      "qa": "QA 環境",
+      "debug": "Debug & Mock 模式",
+      "auth": "測試 Token"
+    }
   },
   "qrcode": {
     "title": "📱 行動裝置掃描測試 QR Code",
@@ -213,6 +218,7 @@
     "copyBtn": "📋 複製 URL",
     "copySuccess": "✅ 已複製 QR Code 網址！",
     "copyFailed": "複製失敗，請手動複製網址。",
+    "copyFailedShort": "⚠️ 請手動複製",
     "closeBtn": "✕ 關閉",
     "darkColor": "前景色",
     "lightColor": "背景色",
@@ -537,7 +543,7 @@
     "unsupportedProtocol": "不支援或不安全的 URL 協議"
   },
   "aiAssistant": {
-    "btn": "AI 整理小幫手",
+    "btn": "✨ AI 整理小幫手",
     "batchEntry": "✨ 用 AI 整理雜亂文字",
     "title": "AI 整理小幫手",
     "desc": "貼上任意文字，由瀏覽器內建的 Gemini Nano 在本機抽出網址、名稱與標籤；資料不會離開你的裝置。",

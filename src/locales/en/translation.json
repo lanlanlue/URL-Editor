@@ -204,7 +204,12 @@
     "saveEditBtn": "💾 Save",
     "cancelEditBtn": "✕ Cancel",
     "inputRequiredAlert": "Please enter both preset name and parameters!",
-    "invalidParamsAlert": "Could not parse invalid parameter format."
+    "invalidParamsAlert": "Could not parse invalid parameter format.",
+    "defaults": {
+      "qa": "QA Env",
+      "debug": "Debug & Mock",
+      "auth": "Test Token"
+    }
   },
   "qrcode": {
     "title": "📱 Mobile Testing QR Code",
@@ -213,6 +218,7 @@
     "copyBtn": "📋 Copy URL",
     "copySuccess": "✅ QR Code URL copied!",
     "copyFailed": "Copy failed. Please copy the URL manually.",
+    "copyFailedShort": "⚠️ Copy manually",
     "closeBtn": "✕ Close",
     "darkColor": "Foreground",
     "lightColor": "Background",
@@ -537,7 +543,7 @@
     "unsupportedProtocol": "Unsupported or unsafe URL protocol"
   },
   "aiAssistant": {
-    "btn": "AI Organizer",
+    "btn": "✨ AI Organizer",
     "batchEntry": "✨ Organize messy text with AI",
     "title": "AI Organizer",
     "desc": "Paste any text and Chrome's built-in Gemini Nano extracts URLs, labels and tags on-device. Nothing leaves your machine.",
