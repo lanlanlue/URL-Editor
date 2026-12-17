@@ -2,7 +2,19 @@
   "appTitle": "URL Editor Tool",
   "header": {
     "title": "URL Editor Tool",
-    "toggleTheme": "Toggle Theme"
+    "toggleTheme": "Toggle Theme",
+    "switchToLight": "Switch to light theme",
+    "switchToDark": "Switch to dark theme"
+  },
+  "sidebar": {
+    "collapse": "Collapse",
+    "expand": "Expand",
+    "quickTools": "Quick Tools",
+    "statsTitle": "Summary",
+    "statSaved": "Saved",
+    "statFiltered": "Filtered",
+    "statSelected": "Selected",
+    "resizerTitle": "Drag to resize panels"
   },
   "editor": {
     "title": "URL Editor",
@@ -12,21 +24,36 @@
     "domainLabel": "Domain:",
     "pathLabel": "Path:",
     "paramsLabel": "Parameters:",
+    "paramKeyCol": "KEY",
+    "paramValueCol": "VALUE",
     "addParamBtn": "➕ Add Parameter",
     "rebuildBtn": "Rebuild URL",
     "saveBtn": "💾 Save to List",
+    "savedToast": "✅ Saved to URL list",
+    "alreadySavedToast": "This URL is already in your list",
     "rebuiltUrlLabel": "New URL:",
     "paramKeyPlaceholder": "key",
     "paramValuePlaceholder": "value",
     "deleteParamTooltip": "Delete this parameter",
     "duplicateWarning": "⚠️ Overwritten duplicate parameter keys: {{keys}}",
     "copySuccess": "✅ URL Copied!",
-    "urlError": "Invalid URL format."
+    "urlError": "Invalid URL format.",
+    "metrics": {
+      "chars": "{{count}} chars",
+      "bytes": "{{count}} bytes",
+      "params": "{{count}} params",
+      "encodedExpansion": "Raw {{raw}} → Encoded {{encoded}} (+{{diff}}, {{ratio}}x)",
+      "warn2048": "⚠️ URL length is {{length}} chars, exceeding the common 2,048-char compatibility limit for legacy browsers and proxies.",
+      "warn8192": "🚨 URL length is {{length}} chars, which may exceed 8KB server/gateway header limits (HTTP 414)."
+    }
   },
   "urlList": {
     "emptyMessage": "No matching URLs found here.",
     "emptyMessageSearch": "No URLs match your search criteria.",
     "title": "URL List",
+    "countBadge": "{{count}} items",
+    "filterLabel": "Filter",
+    "noUrls": "No URLs available for this action.",
     "searchLabel": "🔍 Search List:",
     "searchPlaceholder": "Enter keywords...",
     "exportBtn": "Export URL JSON",
@@ -72,6 +99,7 @@
       "exportSelected": "💾 Export Selected",
       "checkHealth": "📡 Check Selected Connection",
       "liveTest": "🧪 Live Multi-Page Test",
+      "noSelection": "Please select at least one URL first.",
       "promptAddTag": "Enter tag name to add in batch:",
       "confirmDelete": "Are you sure you want to delete {{count}} selected URL(s)? This action cannot be undone."
     },
@@ -183,13 +211,18 @@
     "btn": "📱 QR Code",
     "btnTooltip": "Generate QR code for mobile testing",
     "copyBtn": "📋 Copy URL",
+    "copySuccess": "✅ QR Code URL copied!",
+    "copyFailed": "Copy failed. Please copy the URL manually.",
     "closeBtn": "✕ Close",
     "darkColor": "Foreground",
     "lightColor": "Background",
     "rounded": "Rounded modules",
     "logo": "Center logo (optional)",
     "downloadBtn": "Download high-res PNG",
-    "downloadSvgBtn": "Download SVG"
+    "downloadSvgBtn": "Download SVG",
+    "metricsSummary": "{{chars}} chars · {{bytes}} / {{maxBytes}} bytes (QR v{{version}})",
+    "densityHighWarn": "⚠️ Long URL produces a dense QR code. Consider shortening it for reliable scanning.",
+    "capacityExceededWarn": "🚨 Exceeds local QR code capacity ({{maxBytes}} bytes). It may not scan reliably; please shorten the URL."
   },
   "settings": {
     "btn": "⚙️ Settings",
@@ -224,7 +257,8 @@
     "added": "Added parameters",
     "removed": "Removed parameters",
     "modified": "Modified parameters",
-    "copyBtn": "Copy diff JSON"
+    "copyBtn": "Copy diff JSON",
+    "copySuccess": "✅ Diff JSON copied!"
   },
   "dualEditor": {
     "btn": "⫽ Dual URL Editor",
@@ -412,7 +446,9 @@
     "checking": "⏳ Checking...",
     "online": "🟢 Online",
     "offline": "🔴 Offline",
-    "batchStarted": "🚀 Started health check for {{count}} URLs"
+    "batchStarted": "🚀 Started health check for {{count}} URLs",
+    "limitedOnlineTooltip": "Host responded (browser CORS limits prevent reading the exact HTTP status; use the extension or cloud sign-in for full checks)",
+    "limitedOfflineTooltip": "Unreachable (network error, timeout, server offline, or blocked by browser CORS / mixed-content policy)"
   },
   "liveTest": {
     "title": "🧪 Live Web Test Workbench",
@@ -490,12 +526,12 @@
   },
   "scale": {
     "title": "UI & Font Scale",
-    "compact": "Font: Compact (13px)",
-    "small": "Font: Small (14.5px)",
-    "normal": "Font: Standard (16px Base)",
-    "medium": "Font: Medium (17.5px)",
-    "large": "Font: Large (19px / 2K)",
-    "xlarge": "Font: Extra Large (21px / 4K)"
+    "compact": "13px Compact",
+    "small": "14.5px Small",
+    "normal": "16px Standard",
+    "medium": "17.5px Medium",
+    "large": "19px Large (2K)",
+    "xlarge": "21px XL (4K)"
   },
   "validation": {
     "unsupportedProtocol": "Unsupported or unsafe URL protocol"

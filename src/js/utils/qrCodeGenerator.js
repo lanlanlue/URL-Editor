@@ -74,6 +74,8 @@ function getRSGeneratorPolynomial(errorCorrectionLength) {
 }
 
 // QR Code Data Specs (Versions 1-10 Byte Mode, Level L/M)
+export const MAX_QR_DATA_BYTES = 271;
+
 const QR_SPECS = [
   null,
   { version: 1, totalDataBytes: 19, ecBytes: 7, size: 21 },
@@ -137,6 +139,41 @@ function getUtf8Bytes(str) {
     }
   }
   return new Uint8Array(bytes);
+}
+
+/**
+ * Returns QR code payload capacity, version, and scan-density diagnostics.
+ * @param {string} text
+ * @returns {{
+ *   chars: number,
+ *   bytes: number,
+ *   maxBytes: number,
+ *   version: number,
+ *   exceedsCapacity: boolean,
+ *   density: 'low'|'medium'|'high'|'overflow'
+ * }}
+ */
+export function getQrCapacityInfo(text = '') {
+  const value = typeof text === 'string' ? text : String(text ?? '');
+  const bytes = getUtf8Bytes(value);
+  const spec = selectVersion(bytes.length);
+  const exceedsCapacity = bytes.length > MAX_QR_DATA_BYTES;
+  const density = exceedsCapacity
+    ? 'overflow'
+    : bytes.length > 150
+      ? 'high'
+      : bytes.length > 80
+        ? 'medium'
+        : 'low';
+
+  return {
+    chars: value.length,
+    bytes: bytes.length,
+    maxBytes: MAX_QR_DATA_BYTES,
+    version: spec.version,
+    exceedsCapacity,
+    density,
+  };
 }
 
 /**

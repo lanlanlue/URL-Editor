@@ -35,6 +35,16 @@ function ensureToastStyles() {
       box-sizing: border-box;
     }
 
+    #${CONTAINER_ID}:popover-open {
+      position: fixed;
+      inset: auto 1.5rem 1.5rem auto;
+      margin: 0;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      overflow: visible;
+    }
+
     .toast-item {
       pointer-events: auto;
       display: flex;
@@ -43,7 +53,7 @@ function ensureToastStyles() {
       min-width: 260px;
       max-width: 440px;
       padding: 0.75rem 1rem;
-      background: var(--neutral-900, #111111);
+      background: var(--surface, #111111);
       color: var(--text-primary, #fafafa);
       border: 1px solid var(--border-strong, #2e2e2e);
       border-radius: var(--radius-md, 6px);
@@ -181,6 +191,9 @@ export function getToastContainer() {
     container.setAttribute('aria-label', 'Notifications');
     container.setAttribute('aria-live', 'polite');
     container.setAttribute('aria-atomic', 'true');
+    if (typeof container.showPopover === 'function') {
+      container.setAttribute('popover', 'manual');
+    }
     // Inline fallback styles in case CSS isn't applied yet
     container.style.position = 'fixed';
     container.style.bottom = '1.5rem';
@@ -401,6 +414,16 @@ export function showToast(message, options = {}) {
   }
 
   container.appendChild(toast);
+  if (typeof container.showPopover === 'function') {
+    try {
+      if (container.matches(':popover-open')) {
+        container.hidePopover();
+      }
+      container.showPopover();
+    } catch {
+      // Ignore environments without full top-layer Popover support.
+    }
+  }
   return toast;
 }
 

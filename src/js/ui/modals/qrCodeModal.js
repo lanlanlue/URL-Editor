@@ -1,13 +1,73 @@
 import i18next from '../../core/i18n';
 import {
   createQrCodeSvg,
+  getQrCapacityInfo,
   renderQrCodeToCanvas,
 } from '../../utils/qrCodeGenerator';
+import { showToast } from '../components/toast';
 
 let currentUrl = '';
 let currentTitle = '';
 let currentLogo = null;
-let initialized = false;
+let copyStatusTimer = null;
+
+function fallbackCopyText(value) {
+  if (
+    typeof document === 'undefined' ||
+    typeof document.execCommand !== 'function'
+  )
+    return false;
+  const textarea = document.createElement('textarea');
+  textarea.value = value;
+  textarea.setAttribute('readonly', '');
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch {
+    ok = false;
+  } finally {
+    textarea.remove();
+  }
+  return ok;
+}
+
+function copyText(value) {
+  if (!value) return Promise.resolve(false);
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    return navigator.clipboard
+      .writeText(value)
+      .then(() => true)
+      .catch(() => fallbackCopyText(value));
+  }
+  return Promise.resolve(fallbackCopyText(value));
+}
+
+function updateQrMetrics(url) {
+  const metricsEl = document.getElementById('qrcode-metrics');
+  if (!metricsEl) return;
+  const info = getQrCapacityInfo(url);
+  const summary = i18next.t('qrcode.metricsSummary', {
+    chars: info.chars,
+    bytes: info.bytes,
+    maxBytes: info.maxBytes,
+    version: info.version,
+  });
+
+  metricsEl.className = 'qrcode-metrics';
+  if (info.exceedsCapacity) {
+    metricsEl.classList.add('qrcode-metrics--danger');
+    metricsEl.textContent = `${summary} · ${i18next.t('qrcode.capacityExceededWarn', { maxBytes: info.maxBytes })}`;
+  } else if (info.density === 'high') {
+    metricsEl.classList.add('qrcode-metrics--warn');
+    metricsEl.textContent = `${summary} · ${i18next.t('qrcode.densityHighWarn')}`;
+  } else {
+    metricsEl.textContent = summary;
+  }
+}
 
 function closeDialog(dialog) {
   if (!dialog) return;
@@ -64,7 +124,8 @@ function loadLogo(file) {
  */
 export function initQrCodeModal() {
   const dialog = document.getElementById('qrcode-modal');
-  if (!dialog || initialized) return;
+  if (!dialog || dialog.dataset.qrInitialized === 'true') return;
+  dialog.dataset.qrInitialized = 'true';
 
   const closeBtn = document.getElementById('qrcode-close-btn');
   const copyBtn = document.getElementById('qrcode-copy-btn');
@@ -82,18 +143,31 @@ export function initQrCodeModal() {
   if (copyBtn) {
     copyBtn.addEventListener('click', () => {
       if (!currentUrl) return;
-      if (!navigator.clipboard?.writeText) return;
-      navigator.clipboard
-        .writeText(currentUrl)
-        .then(() => {
+      const statusEl = document.getElementById('qrcode-copy-status');
+      copyText(currentUrl).then((ok) => {
+        if (ok) {
           copyBtn.textContent = i18next.t('urlList.card.copied');
-          setTimeout(() => {
+          if (statusEl) {
+            statusEl.textContent = i18next.t('qrcode.copySuccess');
+            statusEl.classList.remove('is-error');
+          }
+          showToast(i18next.t('qrcode.copySuccess'), {
+            type: 'success',
+            duration: 2500,
+          });
+          clearTimeout(copyStatusTimer);
+          copyStatusTimer = setTimeout(() => {
             copyBtn.textContent = i18next.t('qrcode.copyBtn');
-          }, 1000);
-        })
-        .catch((err) => {
-          console.warn('[QRCode Copy URL Failed]:', err);
-        });
+            if (statusEl) statusEl.textContent = '';
+          }, 1500);
+        } else {
+          if (statusEl) {
+            statusEl.textContent = i18next.t('qrcode.copyFailed');
+            statusEl.classList.add('is-error');
+          }
+          showToast(i18next.t('qrcode.copyFailed'), { type: 'error' });
+        }
+      });
     });
   }
 
@@ -147,7 +221,6 @@ export function initQrCodeModal() {
       link.click();
       setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
     });
-  initialized = true;
 }
 
 /**
@@ -165,13 +238,31 @@ export function openQrCodeModal(url, title = '') {
   if (!dialog) return;
 
   const titleEl = document.getElementById('qrcode-title');
+  const subtitleEl = document.getElementById('qrcode-subtitle');
   const textEl = document.getElementById('qrcode-text-code');
+  const copyStatusEl = document.getElementById('qrcode-copy-status');
   const canvas = document.getElementById('qrcode-canvas');
   const copyBtn = document.getElementById('qrcode-copy-btn');
 
-  if (titleEl) titleEl.textContent = title || i18next.t('qrcode.title');
+  if (titleEl) titleEl.textContent = i18next.t('qrcode.title');
+  if (subtitleEl) {
+    const cleanTitle = typeof title === 'string' ? title.trim() : '';
+    const editorTitle = i18next.t('editor.title');
+    if (cleanTitle && cleanTitle !== url && cleanTitle !== editorTitle) {
+      subtitleEl.textContent = cleanTitle;
+      subtitleEl.classList.remove('hidden');
+    } else {
+      subtitleEl.textContent = '';
+      subtitleEl.classList.add('hidden');
+    }
+  }
   if (textEl) textEl.textContent = url;
+  if (copyStatusEl) {
+    copyStatusEl.textContent = '';
+    copyStatusEl.classList.remove('is-error');
+  }
   if (copyBtn) copyBtn.textContent = i18next.t('qrcode.copyBtn');
+  updateQrMetrics(url);
 
   const logoInput = document.getElementById('qrcode-logo-file');
   if (logoInput) logoInput.value = '';

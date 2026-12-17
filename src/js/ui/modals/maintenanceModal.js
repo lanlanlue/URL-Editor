@@ -4,6 +4,7 @@ import {
   batchProcessUrls,
   findDuplicateUrls,
 } from '../../core/urlParser';
+import { showToast } from '../components/toast';
 
 let currentScope = 'all'; // 'all' | 'filtered' | 'selected'
 let currentTab = 'domain'; // 'domain' | 'findReplace' | 'cleanup'
@@ -159,7 +160,7 @@ export function initMaintenanceModal() {
       const result = batchProcessUrls(modalUrls, processOptions);
 
       if (result.affectedCount === 0) {
-        alert(i18next.t('maintenance.noTargetAlert'));
+        showToast(i18next.t('maintenance.noTargetAlert'), { type: 'warning' });
         return;
       }
 
@@ -167,8 +168,9 @@ export function initMaintenanceModal() {
         modalCallbacks.onBatchUpdate(result.updatedUrls);
       }
 
-      alert(
-        i18next.t('maintenance.successAlert', { count: result.affectedCount })
+      showToast(
+        i18next.t('maintenance.successAlert', { count: result.affectedCount }),
+        { type: 'success' }
       );
       handleClose();
     });
@@ -179,10 +181,11 @@ export function initMaintenanceModal() {
     cleanupBtn.addEventListener('click', () => {
       if (modalCallbacks.onCleanupDuplicates) {
         const cleanedCount = modalCallbacks.onCleanupDuplicates();
-        alert(
+        showToast(
           i18next.t('maintenance.cleanup.removeSuccess', {
             count: cleanedCount || 0,
-          })
+          }),
+          { type: 'success' }
         );
         handleClose();
       }

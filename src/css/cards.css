@@ -342,8 +342,10 @@
    —————————————————————— */
 .batch-action-bar {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 0.5rem;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -355,6 +357,8 @@
   display: flex;
   align-items: center;
   gap: 0.6rem;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .batch-select-all-label {
@@ -364,6 +368,8 @@
   font-size: 0.78rem;
   color: var(--text-secondary);
   cursor: pointer;
+  white-space: nowrap;
+  margin-bottom: 0;
 }
 
 .batch-count-badge {
@@ -374,6 +380,8 @@
   border: 1px solid var(--accent-ring);
   border-radius: var(--radius-sm);
   padding: 1px 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .batch-action-buttons {

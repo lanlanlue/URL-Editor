@@ -32,16 +32,16 @@
   font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
   font-size: 0.82rem;
   padding: 0.5rem 0.75rem;
-  background: var(--surface-hover);
-  border: 1px solid var(--border);
+  background: var(--input-bg, var(--surface-hover));
+  border: 1px solid var(--input-border, var(--border));
   border-radius: var(--radius-md);
-  color: var(--text-primary);
+  color: var(--input-text, var(--text-primary));
   width: 100%;
 }
 
 #url-main-input:focus {
-  border-color: var(--border-strong);
-  background: var(--surface);
+  border-color: var(--accent-ring, var(--border-strong));
+  background: var(--input-focus-bg, var(--surface));
 }
 
 .url-input .btn-row,
@@ -52,8 +52,8 @@
 }
 
 #parse-btn {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--btn-primary-bg, var(--accent));
+  border-color: var(--btn-primary-bg, var(--accent));
   color: #fff;
   font-size: 0.8rem;
   font-weight: 600;
@@ -61,8 +61,8 @@
 }
 
 #parse-btn:hover {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
+  background: var(--btn-primary-hover, var(--accent-hover));
+  border-color: var(--btn-primary-hover, var(--accent-hover));
 }
 
 #editor-batch-import-btn {
@@ -237,16 +237,16 @@
   font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
   font-size: 0.78rem;
   padding: 0.38rem 0.6rem;
-  background: var(--surface-hover);
-  border: 1px solid var(--border);
+  background: var(--input-bg, var(--surface-hover));
+  border: 1px solid var(--input-border, var(--border));
   border-radius: var(--radius-sm);
-  color: var(--text-primary);
+  color: var(--input-text, var(--text-primary));
   transition: border-color 0.12s, background 0.12s;
 }
 
 .param-row input:focus {
-  border-color: var(--border-strong);
-  background: var(--surface);
+  border-color: var(--accent-ring, var(--border-strong));
+  background: var(--input-focus-bg, var(--surface));
   outline: none;
 }
 
@@ -322,15 +322,27 @@
 }
 
 #save-url-btn {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--btn-primary-bg, var(--accent));
+  border-color: var(--btn-primary-bg, var(--accent));
   color: #fff;
   font-weight: 600;
 }
 
 #save-url-btn:hover {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
+  background: var(--btn-primary-hover, var(--accent-hover));
+  border-color: var(--btn-primary-hover, var(--accent-hover));
+}
+
+#editor-qrcode-btn {
+  color: var(--text-primary);
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+#editor-qrcode-btn:hover {
+  background: var(--btn-hover);
+  border-color: var(--accent-ring);
+  color: var(--text-primary);
 }
 
 /* ——————————————————————
@@ -344,13 +356,79 @@
   border-radius: var(--radius-md);
 }
 
+.rebuilt-url-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-bottom: 0.35rem;
+}
+
 .rebuilt-url-label {
   font-size: 0.68rem;
   font-weight: 600;
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  margin-bottom: 0.35rem;
+  margin-bottom: 0;
+}
+
+.url-metrics-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.url-metric-pill {
+  font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1px 6px;
+  white-space: nowrap;
+}
+
+.url-metric-pill--expanded {
+  color: var(--accent);
+  border-color: var(--accent-ring);
+  background: var(--accent-subtle);
+}
+
+.url-metric-pill--warn {
+  color: var(--status-warn);
+  border-color: rgba(245, 158, 11, 0.4);
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.url-metric-pill--danger {
+  color: var(--status-offline);
+  border-color: rgba(239, 68, 68, 0.4);
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.url-length-warning {
+  margin-top: 0.4rem;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--radius-sm);
+}
+
+.url-length-warning--warn {
+  color: var(--status-warn);
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.url-length-warning--danger {
+  color: var(--status-offline);
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.3);
 }
 
 #rebuilt-url {

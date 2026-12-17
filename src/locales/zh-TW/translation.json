@@ -2,7 +2,19 @@
   "appTitle": "URL 編輯工具",
   "header": {
     "title": "URL 編輯工具",
-    "toggleTheme": "切換主題"
+    "toggleTheme": "切換主題",
+    "switchToLight": "切換為亮色主題",
+    "switchToDark": "切換為深色主題"
+  },
+  "sidebar": {
+    "collapse": "折疊",
+    "expand": "展開",
+    "quickTools": "快速工具",
+    "statsTitle": "統計摘要",
+    "statSaved": "已儲存",
+    "statFiltered": "已篩選",
+    "statSelected": "已選取",
+    "resizerTitle": "拖曳調整左右寬度"
   },
   "editor": {
     "title": "URL 編輯器",
@@ -12,21 +24,36 @@
     "domainLabel": "Domain:",
     "pathLabel": "Path:",
     "paramsLabel": "參數：",
+    "paramKeyCol": "KEY 參數名稱",
+    "paramValueCol": "VALUE 參數值",
     "addParamBtn": "➕ 新增參數",
     "rebuildBtn": "重新組合 URL",
     "saveBtn": "💾 儲存到清單",
+    "savedToast": "✅ 已儲存至 URL 清單",
+    "alreadySavedToast": "此 URL 已存在於清單中",
     "rebuiltUrlLabel": "新網址：",
     "paramKeyPlaceholder": "key",
     "paramValuePlaceholder": "value",
     "deleteParamTooltip": "刪除這個參數",
     "duplicateWarning": "⚠️ 已覆蓋重複參數 key：{{keys}}",
     "copySuccess": "✅ 已複製 URL！",
-    "urlError": "無效的 URL 格式。"
+    "urlError": "無效的 URL 格式。",
+    "metrics": {
+      "chars": "{{count}} 字元",
+      "bytes": "{{count}} bytes",
+      "params": "{{count}} 個參數",
+      "encodedExpansion": "原始 {{raw}} → 編碼 {{encoded}} (+{{diff}}, {{ratio}}x)",
+      "warn2048": "⚠️ 網址長度已達 {{length}} 字元，超過常見瀏覽器／代理伺服器 2,048 字元相容性建議上限。",
+      "warn8192": "🚨 網址長度已達 {{length}} 字元，可能超過伺服器／API Gateway 8KB Header 上限而導致 HTTP 414 錯誤。"
+    }
   },
   "urlList": {
     "emptyMessage": "目前沒有儲存的 URL。",
     "emptyMessageSearch": "沒有符合搜尋條件的 URL。",
     "title": "URL 清單",
+    "countBadge": "{{count}} 筆",
+    "filterLabel": "篩選",
+    "noUrls": "清單中沒有可操作的網址。",
     "searchLabel": "🔍 搜尋清單：",
     "searchPlaceholder": "輸入關鍵字...",
     "exportBtn": "匯出 URL JSON",
@@ -50,6 +77,7 @@
       "exportSelected": "💾 匯出所選",
       "checkHealth": "📡 檢查連線狀態",
       "liveTest": "🧪 即時多頁測試",
+      "noSelection": "請先勾選目標網址項目。",
       "promptAddTag": "請輸入要批次新增的標籤名稱：",
       "confirmDelete": "確定要刪除選取的 {{count}} 筆 URL 嗎？此動作無法復原。"
     },
@@ -183,13 +211,18 @@
     "btn": "📱 QR Code",
     "btnTooltip": "產生行動裝置掃描 QR Code",
     "copyBtn": "📋 複製 URL",
+    "copySuccess": "✅ 已複製 QR Code 網址！",
+    "copyFailed": "複製失敗，請手動複製網址。",
     "closeBtn": "✕ 關閉",
     "darkColor": "前景色",
     "lightColor": "背景色",
     "rounded": "圓角點陣",
     "logo": "中央 Logo (可選)",
     "downloadBtn": "下載高解析 PNG",
-    "downloadSvgBtn": "下載 SVG"
+    "downloadSvgBtn": "下載 SVG",
+    "metricsSummary": "{{chars}} 字元 · {{bytes}} / {{maxBytes}} bytes (QR v{{version}})",
+    "densityHighWarn": "⚠️ 網址較長，QR Code 點陣密度較高，建議縮短網址以提升掃描成功率。",
+    "capacityExceededWarn": "🚨 已超過本機 QR Code 容量上限（{{maxBytes}} bytes），可能無法正確掃描，請縮短網址。"
   },
   "settings": {
     "btn": "⚙️ 設定",
@@ -224,7 +257,8 @@
     "added": "新增參數",
     "removed": "刪除參數",
     "modified": "修改參數",
-    "copyBtn": "複製差異 JSON"
+    "copyBtn": "複製差異 JSON",
+    "copySuccess": "✅ 已複製差異 JSON！"
   },
   "dualEditor": {
     "btn": "⫽ 雙網址對照編輯",
@@ -412,7 +446,9 @@
     "checking": "⏳ 檢查中...",
     "online": "🟢 線上",
     "offline": "🔴 無法連線",
-    "batchStarted": "🚀 已開始檢測 {{count}} 筆 URL 連線狀態"
+    "batchStarted": "🚀 已開始檢測 {{count}} 筆 URL 連線狀態",
+    "limitedOnlineTooltip": "主機有回應（純前端受瀏覽器 CORS 限制，無法讀取實際 HTTP 狀態碼；如需精確檢測請使用擴充功能或登入雲端版）",
+    "limitedOfflineTooltip": "無法連線（可能為網路錯誤、逾時、伺服器離線，或遭瀏覽器 CORS／混合內容安全策略阻擋）"
   },
   "liveTest": {
     "title": "🧪 網站多頁面即時測試與預覽工作台",
@@ -490,12 +526,12 @@
   },
   "scale": {
     "title": "介面與字體大小",
-    "compact": "字體: 極小 (13px)",
-    "small": "字體: 較小 (14.5px)",
-    "normal": "字體: 標準 (16px 基準)",
-    "medium": "字體: 適中 (17.5px)",
-    "large": "字體: 放大 (19px / 2K推薦)",
-    "xlarge": "字體: 特大 (21px / 4K推薦)"
+    "compact": "13px 極小",
+    "small": "14.5px 較小",
+    "normal": "16px 標準",
+    "medium": "17.5px 適中",
+    "large": "19px 放大 (2K)",
+    "xlarge": "21px 特大 (4K)"
   },
   "validation": {
     "unsupportedProtocol": "不支援或不安全的 URL 協議"

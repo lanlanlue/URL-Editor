@@ -12,6 +12,7 @@ import {
   isSafeProtocol,
   isSafeUrl,
   DEFAULT_ALLOWED_PROTOCOLS,
+  analyzeUrlMetrics,
 } from './urlParser';
 
 describe('urlParser', () => {
@@ -471,6 +472,36 @@ describe('urlParser', () => {
         expect(res.items[3].label).toBe('docs');
         expect(res.items[3].tags).toContain('docs');
         expect(res.items[3].tags).toContain('example');
+      });
+    });
+
+    describe('analyzeUrlMetrics', () => {
+      it('computes length, bytes, paramCount, and level for standard ASCII URLs', () => {
+        const res = analyzeUrlMetrics('https://example.com/path?a=1&b=2');
+        expect(res.charLength).toBe(32);
+        expect(res.byteLength).toBe(32);
+        expect(res.paramCount).toBe(2);
+        expect(res.expansionChars).toBe(0);
+        expect(res.expansionRatio).toBe(1);
+        expect(res.level).toBe('ok');
+      });
+
+      it('computes encoding expansion for Chinese characters and Emoji', () => {
+        const raw = 'https://example.com/?q=中文🚀';
+        const encoded = new URL(raw).toString();
+        const res = analyzeUrlMetrics(encoded, { rawLength: raw.length });
+        expect(res.charLength).toBe(encoded.length);
+        expect(res.rawLength).toBe(raw.length);
+        expect(res.expansionChars).toBeGreaterThan(0);
+        expect(res.expansionRatio).toBeGreaterThan(1);
+      });
+
+      it('flags warn when exceeding 2048 chars and danger when exceeding 8192 chars', () => {
+        const warnUrl = `https://example.com/?q=${'a'.repeat(2050)}`;
+        expect(analyzeUrlMetrics(warnUrl).level).toBe('warn');
+
+        const dangerUrl = `https://example.com/?q=${'a'.repeat(8200)}`;
+        expect(analyzeUrlMetrics(dangerUrl).level).toBe('danger');
       });
     });
   });

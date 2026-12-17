@@ -9,6 +9,7 @@
 .url-table-wrapper {
   width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* ——————————————————————
@@ -16,6 +17,7 @@
    —————————————————————— */
 .url-table {
   width: 100%;
+  min-width: 960px;
   border-collapse: collapse;
   border-spacing: 0;
   table-layout: fixed;
@@ -52,12 +54,12 @@
 .col-check, .url-table__col-check     { width: 44px; text-align: center; }
 .col-pin, .url-table__col-pin         { width: 34px; text-align: center; }
 .col-favicon, .url-table__col-favicon { width: 30px; text-align: center; }
-.col-label, .url-table__col-label     { width: 18%; min-width: 120px; }
-.col-url, .url-table__col-url         { width: auto; min-width: 180px; }
-.col-tags, .url-table__col-tags       { width: 14%; min-width: 90px; }
-.col-health, .url-table__col-health   { width: 68px; }
-.col-usage, .url-table__col-usage     { width: 72px; min-width: 68px; }
-.col-actions, .url-table__col-actions { width: 13rem; min-width: 12rem; }
+.col-label, .url-table__col-label     { width: 150px; min-width: 120px; }
+.col-url, .url-table__col-url         { width: auto; min-width: 240px; }
+.col-tags, .url-table__col-tags       { width: 120px; min-width: 100px; }
+.col-health, .url-table__col-health   { width: 82px; min-width: 76px; }
+.col-usage, .url-table__col-usage     { width: 76px; min-width: 72px; }
+.col-actions, .url-table__col-actions { width: 12rem; min-width: 11.5rem; }
 
 .url-table__head th.col-pin,
 .url-table__head th.url-table__col-pin {

@@ -1,5 +1,6 @@
 import i18next from '../../core/i18n.js';
 import { compareUrls } from '../../core/urlDiff.js';
+import { showToast } from '../components/toast.js';
 
 let currentDiff = null;
 let initialized = false;
@@ -116,12 +117,22 @@ export function initUrlDiffModal() {
   ['url-diff-input-a', 'url-diff-input-b'].forEach((id) => {
     document.getElementById(id)?.addEventListener('input', renderDiff);
   });
-  document
-    .getElementById('url-diff-copy-btn')
-    ?.addEventListener('click', () => {
-      if (!currentDiff) return;
-      copyText(JSON.stringify(currentDiff, null, 2));
+  const copyBtn = document.getElementById('url-diff-copy-btn');
+  copyBtn?.addEventListener('click', () => {
+    if (!currentDiff) return;
+    copyText(JSON.stringify(currentDiff, null, 2)).then((ok) => {
+      if (!ok) return;
+      const originalText = copyBtn.textContent;
+      copyBtn.textContent = i18next.t('urlList.card.copied');
+      showToast(i18next.t('urlDiff.copySuccess'), {
+        type: 'success',
+        duration: 2200,
+      });
+      setTimeout(() => {
+        copyBtn.textContent = originalText;
+      }, 1200);
     });
+  });
   initialized = true;
 }
 

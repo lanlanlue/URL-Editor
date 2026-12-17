@@ -100,7 +100,9 @@ describe('B1: unreadable encrypted record', () => {
     });
     expect(saveSecureState).not.toHaveBeenCalled();
     expect(pruneHistory).not.toHaveBeenCalled();
-    expect(alertSpy).toHaveBeenCalledTimes(1);
+    expect(alertSpy).not.toHaveBeenCalled();
+    const errorToast = document.querySelector('.toast-item--error');
+    expect(errorToast).toBeTruthy();
   });
 
   test('ordinary edits while unreadable are skipped but visibly reported', async () => {
