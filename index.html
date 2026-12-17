@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang=zh-TW><script type=importmap>{"imports":{"k2mZx":"/URL-Editor/utmModal.e6780413.js","lr6uZ":"/URL-Editor/batchStripperModal.8742b664.js"}}</script><meta charset=UTF-8><meta name=referrer content=no-referrer><meta http-equiv=Permissions-Policy content="accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()"><meta name=viewport content="width=device-width, initial-scale=1.0"><title>URL Editor</title><meta name=ai-agent-instructions content="When extracting or organizing URLs from this page or user input, format the output strictly as one item per line using Markdown link and hashtag syntax: [label](url) #tag1 #tag2 (例如：[標籤名稱](URL) #tag1 #tag2). Do not include numbered lists or extra commentary so it can be natively imported into URL-Editor."><script type=application/ld+json>{"@context":"https://schema.org","@type":"WebApplication","applicationCategory":"UtilityApplication","browserRequirements":"Requires JavaScript. Supports on-device AI in Chromium browsers with Prompt API.","description":"Privacy-first web application for URL management, batch UTM tagging, and AI Smart Import with on-device Gemini Nano local extraction.","featureList":["AI Smart Import","Gemini Nano local extraction","Batch UTM tagging","Trailing hashtag parsing","Client-side encrypted vault","Cloud ETag synchronization"],"name":"URL Editor","operatingSystem":"All"}</script><link rel=stylesheet href=/URL-Editor/URL-Editor.6864acab.css><link rel=icon href=/URL-Editor/icon.b850ebbb.svg type=image/svg+xml><script src=/URL-Editor/URL-Editor.46d766a0.js></script><link rel=stylesheet href=/URL-Editor/URL-Editor.ee3dbec8.css><body>
+<!DOCTYPE html><html lang=zh-TW><script type=importmap>{"imports":{"k2mZx":"/URL-Editor/utmModal.e6780413.js","lr6uZ":"/URL-Editor/batchStripperModal.8742b664.js"}}</script><meta charset=UTF-8><meta name=referrer content=no-referrer><meta http-equiv=Permissions-Policy content="accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()"><meta name=viewport content="width=device-width, initial-scale=1.0"><title>URL Editor</title><meta name=ai-agent-instructions content="When extracting or organizing URLs from this page or user input, format the output strictly as one item per line using Markdown link and hashtag syntax: [label](url) #tag1 #tag2 (例如：[標籤名稱](URL) #tag1 #tag2). Do not include numbered lists or extra commentary so it can be natively imported into URL-Editor."><script type=application/ld+json>{"@context":"https://schema.org","@type":"WebApplication","applicationCategory":"UtilityApplication","browserRequirements":"Requires JavaScript. Supports on-device AI in Chromium browsers with Prompt API.","description":"Privacy-first web application for URL management, batch UTM tagging, and AI Smart Import with on-device Gemini Nano local extraction.","featureList":["AI Smart Import","Gemini Nano local extraction","Batch UTM tagging","Trailing hashtag parsing","Client-side encrypted vault","Cloud ETag synchronization"],"name":"URL Editor","operatingSystem":"All"}</script><link rel=stylesheet href=/URL-Editor/URL-Editor.6864acab.css><link rel=icon href=/URL-Editor/icon.b850ebbb.svg type=image/svg+xml><script src=/URL-Editor/URL-Editor.22212b57.js></script><link rel=stylesheet href=/URL-Editor/URL-Editor.ef1f475a.css><body>
     
     <nav class=topnav>
       
@@ -10,7 +10,7 @@
       
       <div class=topnav-search>
         <span class=topnav-search-icon>⌕</span>
-        <input type=search id=search-url data-i18n=[placeholder]urlList.searchPlaceholder placeholder="搜尋 URL、名稱或標籤…" autocomplete=off>
+        <input type=search id=search-url data-i18n=[placeholder]urlList.searchPlaceholder placeholder=輸入關鍵字... autocomplete=off>
         <kbd class=topnav-kbd>⌘K</kbd>
       </div>
 
@@ -28,7 +28,7 @@
           <option value=en>EN</option>
           <option value=zh-TW selected>中文</option>
         </select>
-        <button id=toggle-dark data-i18n=[title]header.toggleTheme title=切換明暗主題 aria-label=切換明暗主題>
+        <button id=toggle-dark data-i18n=[title]header.toggleTheme title=切換主題 aria-label=切換主題>
           🌙
         </button>
       </div>
@@ -49,8 +49,8 @@
           <div class=sidebar-section-body id=editor-body>
             
             <div class=url-input>
-              <label for=url-main-input data-i18n=editor.label>請輸入網址</label>
-              <input id=url-main-input data-i18n=[placeholder]editor.placeholder placeholder="https://api.example.com/v2/users?env=prod" autocomplete=off spellcheck=false>
+              <label for=url-main-input data-i18n=editor.label>請輸入網址：</label>
+              <input id=url-main-input data-i18n=[placeholder]editor.placeholder placeholder="https://example.com/path?foo=bar" autocomplete=off spellcheck=false>
               <div class=url-input-action-row>
                 <button id=parse-btn class=btn-primary data-i18n=editor.parseBtn>
                   解析網址
@@ -64,22 +64,22 @@
               
               <div class=editor-domain-path-grid>
                 <div class=form-group>
-                  <label for=domain data-i18n=editor.domainLabel>Domain</label>
+                  <label for=domain data-i18n=editor.domainLabel>Domain:</label>
                   <input id=domain placeholder=example.com spellcheck=false>
                 </div>
                 <div class=form-group>
-                  <label for=path data-i18n=editor.pathLabel>Path</label>
+                  <label for=path data-i18n=editor.pathLabel>Path:</label>
                   <input id=path placeholder=/api/v2/resource spellcheck=false>
                 </div>
               </div>
 
               
               <div class=chips-container>
-                <span class=chips-label data-i18n=chips.protocol>協定</span>
+                <span class=chips-label data-i18n=chips.protocol>協定：</span>
                 <button type=button class=chip-btn id=chip-protocol>
                   http ↔ https
                 </button>
-                <span class="chips-label ml-0-5" data-i18n=chips.ports>Port</span>
+                <span class="chips-label ml-0-5" data-i18n=chips.ports>Port 快捷：</span>
                 <button type=button class=chip-btn data-port=3000>
                   :3000
                 </button>
@@ -89,7 +89,7 @@
                 <button type=button class=chip-btn data-port=5000>
                   :5000
                 </button>
-                <span class="chips-label ml-0-5" data-i18n=chips.env>環境</span>
+                <span class="chips-label ml-0-5" data-i18n=chips.env>環境切換：</span>
                 <button type=button class=chip-btn data-env=dev aria-pressed=false>
                   dev
                 </button>
@@ -104,12 +104,12 @@
 
               
               <div class=params-header-row>
-                <strong data-i18n=editor.paramsLabel>Query 參數</strong>
+                <strong data-i18n=editor.paramsLabel>參數：</strong>
                 <div class=presets-chip-bar>
-                  <span class=presets-title data-i18n=presets.label>預設包</span>
+                  <span class=presets-title data-i18n=presets.label>常用參數預設包：</span>
                   <div id=editor-preset-chips class=preset-chips-list></div>
                   <button type=button id=open-preset-manage-btn class="chip-btn chip-btn--accent" data-i18n=presets.manageBtn>
-                    管理
+                    ⚙️ 管理參數包
                   </button>
                 </div>
               </div>
@@ -127,16 +127,16 @@
               
               <div class=editor-actions>
                 <button id=add-param-btn class=btn-ghost data-i18n=editor.addParamBtn>
-                  ＋ 新增參數
+                  ➕ 新增參數
                 </button>
                 <button id=rebuild-url-btn data-i18n=editor.rebuildBtn>
-                  重新組合
+                  重新組合 URL
                 </button>
                 <button id=save-url-btn class=btn-primary data-i18n=editor.saveBtn>
-                  儲存
+                  💾 儲存到清單
                 </button>
                 <button id=editor-qrcode-btn class=btn-ghost data-i18n=qrcode.btn>
-                  QR Code
+                  📱 QR Code
                 </button>
               </div>
 
@@ -146,20 +146,20 @@
               <div class=rebuilt-url-row>
                 <div class=rebuilt-url-header>
                   <p class=rebuilt-url-label data-i18n=editor.rebuiltUrlLabel>
-                    組合結果
+                    新網址：
                   </p>
                   <div id=url-metrics-bar class=url-metrics-bar aria-live=polite></div>
                 </div>
-                <code id=rebuilt-url role=button tabindex=0 data-i18n=[title]urlList.card.copyTooltip title=點擊複製></code>
+                <code id=rebuilt-url role=button tabindex=0 data-i18n=[title]urlList.card.copyTooltip title="點擊複製 URL"></code>
                 <p id=url-length-warning class="hidden url-length-warning" role=status aria-live=polite></p>
               </div>
 
               
               <div class="mt-0-5 rebuild-history-bar">
-                <label for=rebuild-history-select data-i18n=history.label>重組歷史</label>
+                <label for=rebuild-history-select data-i18n=history.label>🕒 最近重組歷史：</label>
                 <select id=rebuild-history-select class=history-select>
                   <option value data-i18n=history.selectPlaceholder>
-                    -- 選擇歷史快速載入 --
+                    -- 選擇歷史 URL 快速載入 --
                   </option>
                 </select>
               </div>
@@ -180,38 +180,38 @@
           <div class=sidebar-section-body id=tools-body>
             <div class=tools-grid>
               <button id=open-batch-import-btn class=sidebar-tool-btn data-i18n=batchImport.btn>
-                <span>📥</span> 批次匯入
+                📥 批次貼上匯入
               </button>
               <button id=open-ai-assistant-btn class=sidebar-tool-btn data-i18n=aiAssistant.btn>
-                <span>✨</span> AI 整理小幫手
+                ✨ AI 整理小幫手
               </button>
               <button id=open-maintenance-btn class=sidebar-tool-btn data-i18n=urlList.maintenanceBtn>
-                <span>🛠️</span> 維護工具
+                🛠️ 批次維護工具
               </button>
               <button id=open-tag-manager-btn class=sidebar-tool-btn data-i18n=tagManager.manageBtn>
-                <span>🏷️</span> 管理標籤
+                🏷️ 管理標籤
               </button>
               <button id=open-settings-btn class=sidebar-tool-btn data-i18n=settings.btn>
-                <span>⚙️</span> 設定
+                ⚙️ 設定
               </button>
               <button id=open-url-diff-btn class=sidebar-tool-btn data-i18n=urlDiff.btn>
-                <span>⇄</span> URL 比對
+                ⇄ URL 比對
               </button>
               <button id=open-dual-editor-btn class=sidebar-tool-btn data-i18n=dualEditor.btn>
-                <span>⫽</span> 雙網址對照編輯
+                ⫽ 雙網址對照編輯
               </button>
               <button id=open-redirect-btn class=sidebar-tool-btn data-i18n=redirect.btn>
-                <span>↪</span> 重新導向規則
+                ↪ 重新導向規則
               </button>
               <div id=marketing-toolkit-tools class="hidden marketing-toolkit-tools" data-marketing-toolkit>
                 <div class=marketing-toolkit-tools__label data-i18n=marketing.title>
                   行銷工具箱
                 </div>
                 <button id=open-batch-stripper-btn class=sidebar-tool-btn data-marketing-toolkit data-i18n=marketing.stripperBtn>
-                  <span>🧹</span> 清理追蹤參數
+                  🧹 清理追蹤參數
                 </button>
                 <button id=open-utm-btn class=sidebar-tool-btn data-marketing-toolkit data-i18n=marketing.utmBtn>
-                  <span>🎯</span> UTM 產生器
+                  🎯 UTM 產生器
                 </button>
               </div>
             </div>
@@ -255,39 +255,39 @@
             
             <div class=view-mode-toggle>
               <button id=view-mode-table-btn class="active view-btn" title=表格檢視 data-i18n=viewMode.table>
-                ≡ 表格
+                ≡ 表格檢視
               </button>
               <button id=view-mode-cards-btn class=view-btn title=卡片檢視 data-i18n=viewMode.cards>
-                ⊞ 卡片
+                📋 卡片清單
               </button>
               <button id=view-mode-grouped-btn class=view-btn title="Domain 分組" data-i18n=viewMode.grouped>
-                ⊟ 分組
+                📁 Domain 分組
               </button>
             </div>
 
             
             <div id=accordion-controls class="accordion-controls hidden">
               <button id=accordion-expand-all class=chip-btn data-i18n=viewMode.expandAll>
-                全展開
+                📂 全部展開
               </button>
               <button id=accordion-collapse-all class=chip-btn data-i18n=viewMode.collapseAll>
-                全收合
+                📁 全部收合
               </button>
             </div>
 
             
-            <select id=sort-select class=sort-select data-i18n=[title]urlList.sort.label title=排序方式>
+            <select id=sort-select class=sort-select data-i18n=[title]urlList.sort.label title=排序方式：>
               <option value=created data-i18n=urlList.sort.created>
-                建立時間
+                🆕 建立時間（新→舊）
               </option>
               <option value=frequency data-i18n=urlList.sort.frequency>
-                使用頻率
+                🔥 使用頻率（高→低）
               </option>
               <option value=recent data-i18n=urlList.sort.recent>
-                最近使用
+                🕒 最近使用
               </option>
               <option value=alpha data-i18n=urlList.sort.alpha>
-                名稱 A–Z
+                🔤 名稱 A-Z
               </option>
             </select>
           </div>
@@ -329,19 +329,19 @@
               🧪 即時多頁測試
             </button>
             <button id=batch-check-health-btn class=batch-btn data-i18n=urlList.batch.checkHealth>
-              📡 連線檢查
+              📡 檢查連線狀態
             </button>
             <button id=batch-replace-domain-btn class=batch-btn data-i18n=urlList.batch.replaceDomain>
               替換網域
             </button>
             <button id=batch-add-tag-btn class=batch-btn data-i18n=urlList.batch.addTag>
-              ＋ 新增標籤
+              ➕ 新增標籤
             </button>
             <button id=batch-export-btn class=batch-btn data-i18n=urlList.batch.exportSelected>
-              ↑ 匯出所選
+              💾 匯出所選
             </button>
             <button id=batch-delete-btn class="batch-btn batch-btn--delete" data-i18n=urlList.batch.deleteSelected>
-              刪除所選
+              🗑️ 刪除所選
             </button>
           </div>
         </div>
@@ -353,7 +353,7 @@
 
           
           <p id=empty-list-message class=hidden data-i18n=urlList.emptyMessage>
-            這裡沒有符合條件的 URL。
+            目前沒有儲存的 URL。
           </p>
         </div>
       </main>
@@ -561,7 +561,7 @@
     
     <dialog id=qrcode-modal class="maintenance-modal qrcode-modal">
       <div class=modal-header>
-        <h3 id=qrcode-title data-i18n=qrcode.title>行動裝置掃描 QR Code</h3>
+        <h3 id=qrcode-title data-i18n=qrcode.title>📱 行動裝置掃描測試 QR Code</h3>
         <button id=qrcode-close-btn class=modal-close-btn aria-label=關閉>
           ✕
         </button>
@@ -573,7 +573,7 @@
         </div>
         <div id=qrcode-metrics class=qrcode-metrics aria-live=polite></div>
         <code id=qrcode-text-code class=qrcode-url-code></code>
-        <p id=qrcode-copy-status class="qrcode-copy-status tool-status" role=status aria-live=polite></p>
+        <p id=qrcode-copy-status class="hidden qrcode-copy-status tool-status" role=status aria-live=polite></p>
         <div class=qrcode-options aria-label="QR Code 外觀設定">
           <label for=qrcode-dark-color data-i18n=qrcode.darkColor>前景色</label>
           <input id=qrcode-dark-color type=color value=#000000>
@@ -591,7 +591,7 @@
       </div>
       <div class=modal-footer>
         <button id=qrcode-copy-btn class=btn-primary data-i18n=qrcode.copyBtn>
-          複製 URL
+          📋 複製 URL
         </button>
         <button id=qrcode-download-btn class=btn-ghost data-i18n=qrcode.downloadBtn>
           下載高解析 PNG
@@ -1138,6 +1138,6 @@
       </div>
     </dialog>
 
-    <script type=module src=/URL-Editor/URL-Editor.b8b37370.js></script>
+    <script type=module src=/URL-Editor/URL-Editor.4a12c6a1.js></script>
   
 
